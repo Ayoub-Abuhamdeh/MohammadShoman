@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { categoryById, featuredBooks, type FeaturedBook, type LibraryTitle } from '../data/books';
 import { sourceById, sourceHref } from '../data/sources';
@@ -17,17 +18,55 @@ export function resolveBook(b: ModalBook): ModalBook {
   return featuredBooks.find((f) => f.title === b.title || f.downloadUrl === b.noorUrl) ?? b;
 }
 
-export default function BookModal({ book, onClose }: { book: ModalBook | null; onClose: () => void }) {
+/**
+ * items + onNavigate turn on previous / next: buttons, arrow keys and swipe.
+ * RTL: "next" is on the left. Arrow-left or a swipe to the right goes to the next book, like turning an Arabic book's page.
+ */
+export default function BookModal({ book, onClose, items, onNavigate, handoff = false }: {
+  book: ModalBook | null; onClose: () => void; items?: ModalBook[]; onNavigate?: (b: ModalBook) => void;
+  /** true while the opening book is still flying into the cover spot: keep that spot empty and the card still */
+  handoff?: boolean;
+}) {
+  const arrived = useRef(false); // the popup was opened by the flying book (no own cover/card entrance)
+  if (!book) arrived.current = false; else if (handoff) arrived.current = true;
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const prevFocus = useRef<HTMLElement | null>(null);
   const open = !!book;
+  const [dir, setDir] = useState(1);
+  const idx = book && items ? items.indexOf(book) : -1;
+  const total = items?.length ?? 0;
+  const canNav = !!onNavigate && idx >= 0 && total > 1;
+  const go = (step: 1 | -1) => {
+    if (!canNav) return;
+    const n = idx + step;
+    if (n < 0 || n >= total) return;
+    setDir(step);
+    onNavigate!(items![n]);
+  };
+  const goRef = useRef(go); goRef.current = go;
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!open) return;
     lockScroll();
     prevFocus.current = document.activeElement as HTMLElement;
     closeBtn.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        // keep keyboard focus inside the popup until it closes
+        const d = dialogRef.current; if (!d) return;
+        const items = Array.from(d.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')).filter((el) => el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        const inside = d.contains(document.activeElement);
+        if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+      }
+      else if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft') goRef.current(1);
+      else if (e.key === 'ArrowRight') goRef.current(-1);
+    };
     window.addEventListener('keydown', onKey);
     return () => { unlockScroll(); window.removeEventListener('keydown', onKey); prevFocus.current?.focus?.(); };
   }, [open, onClose]);
@@ -38,19 +77,30 @@ export default function BookModal({ book, onClose }: { book: ModalBook | null; o
   const color = featured ? featured.color : listed ? categoryById(listed.category).color : '';
   const cover = featured ? featured.coverImage : listed?.cover;
 
-  return (
+  // drawn on <body> so nothing on the page can sit on top of it
+  return createPortal(
     <AnimatePresence>
       {b && (
         <motion.div className="fixed inset-0 z-[80] flex items-center justify-center overscroll-contain bg-black/55 p-4 backdrop-blur-sm"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-          <motion.div role="dialog" aria-modal="true" aria-labelledby="book-title" data-lenis-prevent
+          <motion.div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="book-title" data-lenis-prevent
             className="card relative max-h-[90vh] w-full max-w-xl overflow-y-auto overscroll-contain p-6 shadow-2xl md:p-8"
-            initial={{ y: 40, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 30, opacity: 0 }}
-            transition={{ type: 'spring', damping: 24, stiffness: 260 }}
-            onClick={(e) => e.stopPropagation()}>
+            initial={arrived.current ? { opacity: 0 } : { y: 40, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 30, opacity: 0 }}
+            transition={arrived.current ? { duration: 0.3 } : { type: 'spring', damping: 24, stiffness: 260 }}
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; }}
+            onTouchEnd={(e) => {
+              const s0 = touch.current; touch.current = null; if (!s0) return;
+              const t = e.changedTouches[0]; const dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+              if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? 1 : -1);
+            }}>
             <button ref={closeBtn} onClick={onClose} aria-label="إغلاق" className="absolute end-4 top-4 grid h-9 w-9 place-items-center rounded-full border text-lg" style={{ borderColor: 'var(--line)' }}>✕</button>
-            <motion.div initial={{ rotateY: -70, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ delay: 0.1, duration: 0.6 }}
-              className="float-start me-5 mb-3 w-28 sm:w-36" style={{ transformOrigin: 'right center', perspective: 800 }}>
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+            <motion.div key={b.title} custom={dir}
+              variants={{ enter: (d: number) => ({ x: d * -48, opacity: 0 }), center: { x: 0, opacity: 1 }, leave: (d: number) => ({ x: d * 48, opacity: 0 }) }}
+              initial="enter" animate="center" exit="leave" transition={{ duration: 0.22, ease: 'easeOut' }}>
+            <motion.div data-modal-cover initial={arrived.current ? false : { rotateY: -70, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ delay: 0.1, duration: 0.6 }}
+              className="float-start me-5 mb-3 w-28 sm:w-36" style={{ transformOrigin: 'right center', perspective: 800, visibility: handoff ? 'hidden' : 'visible' }}>
               <BookCover title={b.title} color={color} image={cover} size="sm" />
             </motion.div>
             <span className="inline-block rounded-full px-3 py-0.5 text-xs text-ivory" style={{ background: color }}>
@@ -95,9 +145,25 @@ export default function BookModal({ book, onClose }: { book: ModalBook | null; o
                 );
               })}
             </div>
+            </motion.div>
+            </AnimatePresence>
+            {canNav && (
+              <div className="mt-6 flex items-center justify-between gap-3 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
+                <button type="button" onClick={() => go(-1)} disabled={idx === 0} className="btn-ghost px-4 py-2 text-sm disabled:opacity-30">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+                  السابق
+                </button>
+                <span className="text-xs muted" aria-live="polite">{idx + 1} / {total}</span>
+                <button type="button" onClick={() => go(1)} disabled={idx === total - 1} className="btn-ghost px-4 py-2 text-sm disabled:opacity-30">
+                  التالي
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                </button>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

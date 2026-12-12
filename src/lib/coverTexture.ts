@@ -26,7 +26,7 @@ function star(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) 
 
 /** Arabic text is drawn on a 2D canvas (browser does the shaping) and used as a texture. */
 export function makeCoverTexture(title: string, color: string, category: string): THREE.CanvasTexture {
-  const W = 512, H = 720;
+  const W = 486, H = 720; // same 0.675 shape as the 3D cover
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d')!;

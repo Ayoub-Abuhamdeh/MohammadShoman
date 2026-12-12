@@ -20,11 +20,18 @@ export default function IntroLoader() {
     if (!show) { document.documentElement.style.overflow = ''; return; }
     try { sessionStorage.setItem(KEY, '1'); } catch { /* ignore */ }
     document.documentElement.style.overflow = 'hidden';
-    // wait briefly for the calligraphy font so the stroke draws real letterforms (never more than 350ms)
+    // wait briefly for the calligraphy font so the stroke draws real letterforms (never more than 700ms).
+    // The font stylesheet loads without blocking, so first wait for it, then for the font file itself.
     let alive = true;
     const go = () => alive && setReady(true);
-    const cap = setTimeout(go, 350);
-    document.fonts?.load('700 120px "Aref Ruqaa"').then(go, go);
+    const cap = setTimeout(go, 700);
+    const link = document.getElementById('gfonts') as HTMLLinkElement | null;
+    const sheetReady = new Promise<void>((res) => {
+      if (!link || link.rel === 'stylesheet' || link.sheet) return res();
+      link.addEventListener('load', () => res(), { once: true });
+      link.addEventListener('error', () => res(), { once: true });
+    });
+    sheetReady.then(() => document.fonts?.load('700 120px "Aref Ruqaa"')).then(go, go);
     return () => { alive = false; clearTimeout(cap); document.documentElement.style.overflow = ''; };
   }, [show]);
 

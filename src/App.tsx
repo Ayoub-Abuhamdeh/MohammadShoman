@@ -20,7 +20,11 @@ export default function App() {
   useEffect(() => {
     const stop = initSmoothScroll();
     // refresh pin positions once fonts have swapped in
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    const refresh = () => document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    refresh();
+    // the font stylesheet loads without blocking: measure again once it has arrived
+    const link = document.getElementById('gfonts');
+    link?.addEventListener('load', refresh, { once: true });
     return stop;
   }, []);
 

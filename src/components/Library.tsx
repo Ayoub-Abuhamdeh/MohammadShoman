@@ -46,15 +46,16 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   const reduce = useReducedMotion();
   const [opening, setOpening] = useState<(OpenFrom & { book: LibraryTitle }) | null>(null);
   const [modal, setModal] = useState<LibraryTitle | null>(null);
+  const [handoff, setHandoff] = useState(false);
   const open = (t: LibraryTitle, rect: DOMRect) => {
     if (reduce) { setModal(t); return; }
     setOpening({ rect, title: t.title, color: categoryById(t.category).color, cover: t.cover, book: t });
   };
-  // show the popup over the open book, then remove the book once the popup has faded in
+  // the open book shows the popup around itself, then flies into the popup's cover spot and hands over
   const opened = useCallback(() => {
-    setOpening((o) => { if (o) setModal(o.book); return o; });
-    setTimeout(() => setOpening(null), 300);
+    setOpening((o) => { if (o) { setModal(o.book); setHandoff(true); } return o; });
   }, []);
+  const landed = useCallback(() => { setHandoff(false); setOpening(null); }, []);
   const close = useCallback(() => setModal(null), []);
   const nq = normalizeArabic(q);
   const list = useMemo(
@@ -121,8 +122,8 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
         </div>
       )}
       {list.length === 0 && <p className="py-10 text-center muted">لا توجد نتائج.</p>}
-      {opening && <BookOpener from={opening} onDone={opened} />}
-      <BookModal book={modal} onClose={close} />
+      {opening && <BookOpener from={opening} onOpened={opened} onDone={landed} />}
+      <BookModal book={modal} onClose={close} handoff={handoff} items={list} onNavigate={(b) => setModal(b as LibraryTitle)} />
     </section>
   );
 }

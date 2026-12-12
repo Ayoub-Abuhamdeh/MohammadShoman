@@ -5,7 +5,8 @@ import { useCursor } from '@react-three/drei';
 import { featuredBooks, categoryById, type FeaturedBook } from '../data/books';
 import { makeCoverTexture, makePatternTexture, makeSpineTexture } from '../lib/coverTexture';
 
-const W = 0.72, H = 1.0, D = 0.16;
+// W/H = 0.675, the shape of the real cover images (270×400), so covers are not stretched
+const W = 0.675, H = 1.0, D = 0.16;
 
 /** Real cover scan, if one is added to books.ts (falls back to the drawn cover until it loads). */
 // Only same-site images: WebGL cannot use cross-site images that do not send CORS headers (Noor does not), so covers are local copies.

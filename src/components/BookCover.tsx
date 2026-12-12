@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { starPoints } from './Ornaments';
 import { starCrossPath } from '../lib/geometry';
 
@@ -13,12 +13,25 @@ export default function BookCover({ title, color, category, image, size = 'md', 
   title: string; color: string; category?: string; image?: string; size?: 'sm' | 'md' | 'lg'; className?: string;
 }) {
   const [broken, setBroken] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [cached, setCached] = useState(false); // already in cache: show at once, no fade
+  // an image already in the browser cache is complete before React attaches onLoad
+  const imgRef = useCallback((el: HTMLImageElement | null) => { if (el?.complete && el.naturalWidth > 0) { setLoaded(true); setCached(true); } }, []);
   const titleSize = size === 'lg' ? (title.length > 40 ? 'text-xl' : 'text-3xl') : size === 'sm' ? (title.length > 45 ? 'text-[13px]' : 'text-[15px]') : (title.length > 45 ? 'text-sm' : 'text-lg');
 
   if (image && !broken) {
     return (
-      <div className={`relative aspect-[3/4] overflow-hidden rounded-e-md rounded-s-sm shadow-lg ${className}`}>
-        <img src={image} alt={`غلاف كتاب ${title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-full w-full object-cover" />
+      <div className={`relative aspect-[3/4] overflow-hidden rounded-e-md rounded-s-sm shadow-lg ${className}`}
+        style={{ background: `linear-gradient(150deg, color-mix(in srgb, ${color} 70%, #0b120e), color-mix(in srgb, ${color} 35%, #0b120e))` }}>
+        {/* placeholder while the cover loads: soft gold sweep and a small star */}
+        {!loaded && (
+          <div className="cover-shimmer absolute inset-0 grid place-items-center" aria-hidden="true">
+            <svg viewBox="-12 -12 24 24" className="h-8 w-8 opacity-40" fill="none" stroke="#C9A24A" strokeWidth="1"><polygon points={starPoints(8, 10, 5)} /></svg>
+          </div>
+        )}
+        <img ref={imgRef} src={image} alt={`غلاف كتاب ${title}`} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)} onError={() => setBroken(true)}
+          className={`relative h-full w-full object-cover ${cached ? '' : 'transition-opacity duration-500'} ${loaded ? 'opacity-100' : 'opacity-0'}`} />
       </div>
     );
   }

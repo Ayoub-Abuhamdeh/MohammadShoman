@@ -136,5 +136,13 @@ h1, h2, h3, .font-display { font-family: 'Reem Kufi', KufiFallback, sans-serif; 
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 
 /* source popup: fade in only (closing is instant, so it can never get stuck) */
+/* cover placeholder sweep */
+.cover-shimmer::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(226,196,122,.16) 50%, transparent 70%);
+  transform: translateX(-100%); animation: coverSweep 1.4s ease-in-out infinite; }
+@keyframes coverSweep { to { transform: translateX(100%); } }
+.reduce-motion .cover-shimmer::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cover-shimmer::after { animation: none; } }
+
 .tip-pop { animation: tipIn .15s ease-out; }
 @keyframes tipIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

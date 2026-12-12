@@ -75,7 +75,8 @@ export default function Bookshelf() {
       ) : (
         <FeaturedGrid2D onOpen={select} />
       )}
-      <BookModal book={book} onClose={close} />
+      <BookModal book={book} onClose={close} items={featuredBooks}
+        onNavigate={(b) => { const id = (b as typeof featuredBooks[number]).id; setModalId(id); if (use3D) setSelected(id); }} />
     </section>
   );
 }
