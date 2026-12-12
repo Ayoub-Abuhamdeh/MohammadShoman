@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { categories, categoryById, libraryTitles, type CategoryId, type LibraryTitle } from '../data/books';
 import { normalizeArabic } from '../lib/arabic';
@@ -27,6 +27,20 @@ function TiltCard({ children, onOpen, label }: { children: React.ReactNode; onOp
   );
 }
 
+/** Phones show the list 10 at a time. */
+const PAGE = 10;
+const MOBILE = '(max-width: 767px)';
+function useIsMobile() {
+  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(MOBILE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE);
+    const on = () => setM(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return m;
+}
+
 export default function Library({ filter, setFilter }: { filter: CategoryId | 'all'; setFilter: (f: CategoryId | 'all') => void }) {
   const [q, setQ] = useState('');
   const reduce = useReducedMotion();
@@ -47,6 +61,11 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
     () => libraryTitles.filter((t) => (filter === 'all' || t.category === filter) && (!nq || normalizeArabic(t.title).includes(nq))),
     [filter, nq],
   );
+  const mobile = useIsMobile();
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => setShown(PAGE), [filter, nq]); // a new search or category starts again from the first 10
+  const visible = mobile ? list.slice(0, shown) : list;
+  const left = list.length - visible.length;
 
   return (
     <section id="library" aria-labelledby="library-title" className="section pt-0">
@@ -76,7 +95,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
       </div>
       <motion.ul layout className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <AnimatePresence mode="popLayout">
-          {list.map((t) => {
+          {visible.map((t) => {
             const c = categoryById(t.category);
             return (
               <motion.li layout key={`${t.noorPage}-${t.title}`} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.25 }}>
@@ -92,6 +111,15 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
           })}
         </AnimatePresence>
       </motion.ul>
+      {left > 0 && (
+        <div className="mt-8 flex flex-col items-center gap-2">
+          <button type="button" className="btn-ghost" onClick={() => setShown((n) => n + PAGE)}>
+            عرض المزيد
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+          </button>
+          <p className="text-xs muted" aria-live="polite">معروض {visible.length} من {list.length}</p>
+        </div>
+      )}
       {list.length === 0 && <p className="py-10 text-center muted">لا توجد نتائج.</p>}
       {opening && <BookOpener from={opening} onDone={opened} />}
       <BookModal book={modal} onClose={close} />
