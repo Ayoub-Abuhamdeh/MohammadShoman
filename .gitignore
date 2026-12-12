@@ -1,0 +1,7 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+
+# planning notes (kept local)
+0*-*.md
