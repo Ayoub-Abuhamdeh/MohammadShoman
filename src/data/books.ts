@@ -106,6 +106,8 @@ export interface LibraryTitle {
   noorPage: 1 | 2 | 3;
   /** The book's own page on noor-book.com (not the author page). */
   noorUrl: string;
+  /** The book's Noor slug; also its key in shareable links (#book=<slug>). */
+  slug: string;
   /** Real cover image (local copy of the Noor cover). */
   cover: string;
   category: CategoryId;
@@ -221,7 +223,7 @@ const page3: Row[] = [
 const toTitles = (rows: Row[], noorPage: 1 | 2 | 3): LibraryTitle[] => {
   const slugs = noorSlugs[noorPage];
   if (slugs.length !== rows.length) console.warn(`noorLinks page ${noorPage}: ${slugs.length} slugs for ${rows.length} titles`);
-  return rows.map(([title, category], i) => ({ title, noorPage, category, noorUrl: NOOR_EBOOK + slugs[i], cover: coverFile(noorPage, i) }));
+  return rows.map(([title, category], i) => ({ title, noorPage, category, noorUrl: NOOR_EBOOK + slugs[i], slug: slugs[i], cover: coverFile(noorPage, i) }));
 };
 
 export const libraryTitles: LibraryTitle[] = [...toTitles(page1, 1), ...toTitles(page2, 2), ...toTitles(page3, 3)];

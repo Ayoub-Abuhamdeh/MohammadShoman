@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { featuredBooks, categoryById } from '../data/books';
 import { hasWebGL, useInView, useReducedMotion } from '../lib/hooks';
 import BookModal from './BookModal';
+import { closeBook, pushBook, replaceBook, useBookRoute } from '../lib/bookLink';
 import BookCover from './BookCover';
 import { SectionTitle } from './Ornaments';
 
@@ -33,10 +34,15 @@ export default function Bookshelf() {
   const [modalId, setModalId] = useState<string | null>(null);
 
   const select = useCallback((id: string) => {
-    if (use3D) { setSelected(id); setModalId(null); } else setModalId(id);
+    if (use3D) { setSelected(id); setModalId(null); } else { setModalId(id); pushBook(id); }
   }, [use3D]);
-  const onOpened = useCallback((id: string) => setModalId(id), []);
-  const close = useCallback(() => { setModalId(null); setSelected(null); }, []);
+  const onOpened = useCallback((id: string) => { setModalId(id); pushBook(id); }, []);
+  const close = useCallback(() => { setModalId(null); setSelected(null); closeBook(); }, []);
+  // a shared link (#book=<id>) opens its book; the back button closes it
+  useBookRoute((k) => featuredBooks.find((b) => b.id === k) ?? null, (b) => {
+    setModalId(b?.id ?? null);
+    if (!b) setSelected(null);
+  });
 
   const book = featuredBooks.find((b) => b.id === modalId) ?? null;
 
@@ -76,7 +82,7 @@ export default function Bookshelf() {
         <FeaturedGrid2D onOpen={select} />
       )}
       <BookModal book={book} onClose={close} items={featuredBooks}
-        onNavigate={(b) => { const id = (b as typeof featuredBooks[number]).id; setModalId(id); if (use3D) setSelected(id); }} />
+        onNavigate={(b) => { const id = (b as typeof featuredBooks[number]).id; setModalId(id); replaceBook(id); if (use3D) setSelected(id); }} />
     </section>
   );
 }

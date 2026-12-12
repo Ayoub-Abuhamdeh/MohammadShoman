@@ -6,6 +6,7 @@ import { useReducedMotion } from '../lib/hooks';
 import BookCover from './BookCover';
 import BookModal from './BookModal';
 import BookOpener, { type OpenFrom } from './BookOpener';
+import { closeBook, pushBook, replaceBook, useBookRoute } from '../lib/bookLink';
 
 function TiltCard({ children, onOpen, label }: { children: React.ReactNode; onOpen: (rect: DOMRect) => void; label: string }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -48,15 +49,20 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   const [modal, setModal] = useState<LibraryTitle | null>(null);
   const [handoff, setHandoff] = useState(false);
   const open = (t: LibraryTitle, rect: DOMRect) => {
-    if (reduce) { setModal(t); return; }
+    if (reduce) { setModal(t); pushBook(t.slug); return; }
     setOpening({ rect, title: t.title, color: categoryById(t.category).color, cover: t.cover, book: t });
   };
   // the open book shows the popup around itself, then flies into the popup's cover spot and hands over
   const opened = useCallback(() => {
-    setOpening((o) => { if (o) { setModal(o.book); setHandoff(true); } return o; });
+    setOpening((o) => { if (o) { setModal(o.book); setHandoff(true); pushBook(o.book.slug); } return o; });
   }, []);
   const landed = useCallback(() => { setHandoff(false); setOpening(null); }, []);
-  const close = useCallback(() => setModal(null), []);
+  const close = useCallback(() => { setModal(null); closeBook(); }, []);
+  // a shared link (#book=<slug>) opens its book; the back button closes it
+  useBookRoute((k) => libraryTitles.find((t) => t.slug === k) ?? null, (t) => {
+    if (!t) { setModal(null); return; }
+    setOpening(null); setHandoff(false); setModal(t);
+  });
   const nq = normalizeArabic(q);
   const list = useMemo(
     () => libraryTitles.filter((t) => (filter === 'all' || t.category === filter) && (!nq || normalizeArabic(t.title).includes(nq))),
@@ -123,7 +129,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
       )}
       {list.length === 0 && <p className="py-10 text-center muted">لا توجد نتائج.</p>}
       {opening && <BookOpener from={opening} onOpened={opened} onDone={landed} />}
-      <BookModal book={modal} onClose={close} handoff={handoff} items={list} onNavigate={(b) => setModal(b as LibraryTitle)} />
+      <BookModal book={modal} onClose={close} handoff={handoff} items={list} onNavigate={(b) => { setModal(b as LibraryTitle); replaceBook((b as LibraryTitle).slug); }} />
     </section>
   );
 }

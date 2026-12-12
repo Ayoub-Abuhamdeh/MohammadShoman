@@ -5,6 +5,7 @@ import { categoryById, featuredBooks, type FeaturedBook, type LibraryTitle } fro
 import { sourceById, sourceHref } from '../data/sources';
 import { lockScroll, unlockScroll } from '../lib/scroll';
 import BookCover from './BookCover';
+import { bookUrl } from '../lib/bookLink';
 
 const NA = 'غير مذكور';
 
@@ -71,6 +72,24 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
     return () => { unlockScroll(); window.removeEventListener('keydown', onKey); prevFocus.current?.focus?.(); };
   }, [open, onClose]);
 
+  // share: the phone's own share menu where there is one, otherwise copy the link
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setCopied(false), [book]);
+  const linkKey = book ? (isFeatured(book) ? book.id : book.slug) : '';
+  const share = async () => {
+    if (!book) return;
+    const url = bookUrl(linkKey);
+    const title = `${book.title} | محمد شومان الرملي`;
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title, url }); } catch { /* closed the share menu */ }
+      return;
+    }
+    try { await navigator.clipboard.writeText(url); }
+    catch { window.prompt('انسخ رابط الكتاب:', url); return; }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  };
+
   const b = book ? resolveBook(book) : null;
   const featured = b && isFeatured(b) ? b : null;
   const listed = b && !isFeatured(b) ? b : null;
@@ -136,6 +155,12 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
                 {featured ? 'تحميل / قراءة' : 'قراءة وتحميل على مكتبة نور'}
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
               </a>
+              <button type="button" onClick={share} className="btn-ghost text-sm" aria-live="polite">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  {copied ? <path d="M5 13l4 4L19 7" /> : <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></>}
+                </svg>
+                {copied ? 'تم نسخ الرابط' : 'مشاركة الكتاب'}
+              </button>
               {(featured ? featured.sourceIds : [`S${listed!.noorPage}`]).map((id) => {
                 const s = sourceById(id)!;
                 return (

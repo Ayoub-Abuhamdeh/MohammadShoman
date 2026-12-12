@@ -10,7 +10,8 @@ const isSmall = () => typeof window !== 'undefined' && (window.matchMedia('(max-
 
 export default function IntroLoader() {
   const [show, setShow] = useState(() => {
-    try { return !sessionStorage.getItem(KEY) && !prefersReducedMotion(); } catch { return false; }
+    // skipped for shared book links (#book=…): those visitors go straight to the book
+    try { return !sessionStorage.getItem(KEY) && !prefersReducedMotion() && !location.hash.startsWith('#book='); } catch { return false; }
   });
 
   const [ready, setReady] = useState(false);
