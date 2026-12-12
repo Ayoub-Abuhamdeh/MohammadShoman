@@ -1,58 +1,41 @@
-# بورتفوليو الشيخ محمد شومان الرملي
+# محمد شومان الرملي
 
-Single-page Arabic (RTL) portfolio site. Static build, no backend, no analytics.
+موقع تعريفي بالباحث والكاتب الإسلامي **محمد شومان الرملي**، المولود في عمّان سنة 1958، صاحب عشرات المؤلفات في الرقائق والتفسير وأسماء الله الحسنى والحديث والأذكار.
 
-All content comes from verified sources only; each fact on the page links to its source (S1–S15, listed in `src/data/sources.ts`).
+يجمع الموقع سيرته وكتبه في صفحة واحدة، بتصميم مستوحى من الزخرفة الإسلامية: نجوم هندسية، وأقواس محاريب، وفوانيس، وخط عربي.
 
-## Stack
+## ماذا في الموقع
 
-Vite + React 18 + TypeScript · Tailwind CSS · GSAP + ScrollTrigger · Lenis · React Three Fiber + drei · Framer Motion · Google Fonts: Aref Ruqaa (calligraphy: name, covers), Reem Kufi (Kufic headings), Noto Naskh Arabic (body).
+- **رحلة العمر:** محطات موثّقة من سيرته، من الميلاد سنة 1958 إلى أول كتاب سنة 1988، ثم ما بعدها، تُعرض على خط زمني متحرك.
+- **كتب مختارة:** رف كتب تفاعلي بأغلفتها الحقيقية؛ اضغط على أي كتاب لترى نبذته وناشره ورابط تحميله.
+- **المكتبة الكاملة:** 97 عنواناً من كتبه على مكتبة نور، مع بحث سريع وتصنيف حسب المجال، وكل كتاب يفتح صفحته مباشرة للقراءة والتحميل.
+- **مجالات التأليف:** نظرة سريعة على الموضوعات التي كتب فيها.
+- **الشيوخ والتلاميذ:** من تعلّم منهم، ومنهم الشيخ عبد الله عزام والشيخ محمد ناصر الدين الألباني.
+- **المطبوع والمخطوط:** قائمة كتبه المطبوعة وما كان تحت الطبع وما بقي مخطوطاً حتى سنة 2005.
+- **دور النشر:** الجهات التي نشرت كتبه.
 
-## Run
+## الدقة والمصادر
 
-```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # type-check + production build into dist/
-npm run preview   # serve dist/ locally
-```
+كل معلومة في الموقع منقولة من مصدر موثّق، وبجانبها زر «المصدر» يفتح الرابط الأصلي. لم تُضف أي معلومة لا مصدر لها، ولا يحتوي الموقع على صور شخصية للشيخ.
 
-## Deploy
+---
 
-`dist/` is plain static files. `vite.config.ts` uses `base: './'`, so it works at a domain root or a sub-path.
+# Mohammad Shoman Al-Ramli
 
-- **Netlify:** build command `npm run build`, publish directory `dist`.
-- **Vercel:** framework preset "Vite" (build `npm run build`, output `dist`).
-- **GitHub Pages:** run `npm run build` and publish `dist/` (for example with the `actions/deploy-pages` workflow, or push `dist` to a `gh-pages` branch).
+A portfolio website for **Mohammad Shoman Al-Ramli**, an Islamic researcher and writer born in Amman in 1958, author of dozens of books on spirituality, Quranic commentary, the Names of Allah, hadith and remembrance (adhkar).
 
-## Project layout
+The site brings his life and works together on one page, with a design inspired by Islamic art: geometric stars, mihrab arches, lanterns and Arabic calligraphy.
 
-```
-src/
-  data/          typed data from the verified sources
-    profile.ts     identity, birth, stats
-    timeline.ts    10 milestones (§5), character stage, upload-date flag
-    books.ts       9 featured books (§6) + 97 noor-book listings (§8); categories inferred from titles
-    manuscripts.ts 2005 status lists (§7)
-    teachers.ts    teachers / student / group nodes
-    noorLinks.ts   each title's own noor-book page (read from the author pages S1–S3 on 12 Dec 2026)
-    sources.ts     S1–S15 (there is no S8 in the source file)
-  components/    one file per section (Hero, Timeline + LifeCharacter, Bookshelf + BookshelfCanvas, Library, …)
-  lib/           hooks, smooth scroll, Arabic search normalisation, canvas cover textures
-```
+## What you will find
 
-## Behaviour notes
+- **Life journey:** documented milestones, from his birth in 1958 to his first book in 1988 and beyond, on an animated timeline.
+- **Featured books:** an interactive bookshelf with the real covers. Click a book to see its summary, publisher and download link.
+- **Full library:** all 97 of his titles on Noor Library, with quick search and topic filters. Each book opens its own page to read or download.
+- **Writing fields:** an overview of the subjects he wrote about.
+- **Teachers and students:** the scholars he learned from, including Sheikh Abdullah Azzam and Sheikh Muhammad Nasir al-Din al-Albani.
+- **Printed and manuscripts:** his printed books, those in press, and those still in manuscript as of 2005.
+- **Publishers:** the houses that published his work.
 
-- **Timeline:** on desktop the section is pinned and vertical scroll moves the track; 1958 starts on the right. On screens under 768px it becomes a swipe/scroll-snap strip. With `prefers-reduced-motion` it is a static vertical list. The gear button hides the character (stored in `localStorage` as `hideCharacter`).
-- **Bookshelf:** the 3D canvas loads lazily as you approach it. Without WebGL, or with reduced motion, the featured books show as a 2D grid with the same detail panel.
-- **Islamic ornament layer:** `src/components/Ornaments.tsx` (rosette medallion, mihrab arch, hanging lanterns, drifting stars, section-title ornament, arabesque band). Strokes draw in when a section enters the view. All motion stops with reduced motion.
-- **Book covers:** `BookCover.tsx` draws a cover for every book (the sources have no cover scans). To use a real scan for a featured book, put it in `public/covers/` and set `coverImage: 'covers/name.jpg'` in `books.ts`. The 2D card, the detail panel and the 3D shelf will then use it.
-- **QA switches:** `?motion=reduce` acts like prefers-reduced-motion, and `?webgl=0` forces the no-WebGL fallback.
-- **Numerals:** Eastern Arabic numerals only for years in the large timeline headings; Western numerals everywhere else.
-- **Intro:** shown once per browser session (`sessionStorage`), skipped with reduced motion.
+## Accuracy
 
-## Before publishing
-
-- `src/data/books.ts`: the title "سوف تعلمون" is shown as written in the verified file; Noor itself titles it "سوغ تعلمون" (likely a typo there). Confirm which to show.
-- `src/components/SourcesFooter.tsx`: replace the contact placeholder.
-- Library categories are inferred from titles only (noted on the page).
+Every fact on the site comes from a documented source, and a "Source" button next to it opens the original link. Nothing without a source was added, and the site shows no personal photos of the Sheikh.
