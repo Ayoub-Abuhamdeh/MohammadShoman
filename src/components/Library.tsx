@@ -1,13 +1,14 @@
-import { useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { categories, categoryById, libraryTitles, type CategoryId } from '../data/books';
-import { sourceHref } from '../data/sources';
+import { categories, categoryById, libraryTitles, type CategoryId, type LibraryTitle } from '../data/books';
 import { normalizeArabic } from '../lib/arabic';
 import { useReducedMotion } from '../lib/hooks';
 import BookCover from './BookCover';
+import BookModal from './BookModal';
+import BookOpener, { type OpenFrom } from './BookOpener';
 
-function TiltCard({ children, href, label }: { children: React.ReactNode; href: string; label: string }) {
-  const ref = useRef<HTMLAnchorElement>(null);
+function TiltCard({ children, onOpen, label }: { children: React.ReactNode; onOpen: (rect: DOMRect) => void; label: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
   const reduce = useReducedMotion();
   const move = (e: MouseEvent) => {
     if (reduce || !ref.current) return;
@@ -18,15 +19,29 @@ function TiltCard({ children, href, label }: { children: React.ReactNode; href: 
   };
   const leave = () => { if (ref.current) ref.current.style.transform = ''; };
   return (
-    <a ref={ref} href={href} target="_blank" rel="noopener noreferrer" onMouseMove={move} onMouseLeave={leave} aria-label={label}
-      className="block transition-transform duration-200 will-change-transform [transform-style:preserve-3d]">
+    <button ref={ref} type="button" onMouseMove={move} onMouseLeave={leave} aria-label={label} aria-haspopup="dialog"
+      onClick={(e) => { leave(); const img = e.currentTarget.firstElementChild as HTMLElement | null; onOpen((img ?? e.currentTarget).getBoundingClientRect()); }}
+      className="block w-full text-start transition-transform duration-200 will-change-transform [transform-style:preserve-3d]">
       {children}
-    </a>
+    </button>
   );
 }
 
 export default function Library({ filter, setFilter }: { filter: CategoryId | 'all'; setFilter: (f: CategoryId | 'all') => void }) {
   const [q, setQ] = useState('');
+  const reduce = useReducedMotion();
+  const [opening, setOpening] = useState<(OpenFrom & { book: LibraryTitle }) | null>(null);
+  const [modal, setModal] = useState<LibraryTitle | null>(null);
+  const open = (t: LibraryTitle, rect: DOMRect) => {
+    if (reduce) { setModal(t); return; }
+    setOpening({ rect, title: t.title, color: categoryById(t.category).color, cover: t.cover, book: t });
+  };
+  // show the popup over the open book, then remove the book once the popup has faded in
+  const opened = useCallback(() => {
+    setOpening((o) => { if (o) setModal(o.book); return o; });
+    setTimeout(() => setOpening(null), 300);
+  }, []);
+  const close = useCallback(() => setModal(null), []);
   const nq = normalizeArabic(q);
   const list = useMemo(
     () => libraryTitles.filter((t) => (filter === 'all' || t.category === filter) && (!nq || normalizeArabic(t.title).includes(nq))),
@@ -36,7 +51,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   return (
     <section id="library" aria-labelledby="library-title" className="section pt-0">
       <h3 id="library-title" className="mb-2 font-display text-2xl font-bold gold">المكتبة الكاملة</h3>
-      <p className="mb-6 muted">{libraryTitles.length} إدراجاً على مكتبة نور. اضغط على أي كتاب لفتح صفحته على مكتبة نور للقراءة والتحميل.</p>
+      <p className="mb-6 muted">{libraryTitles.length} إدراجاً على مكتبة نور. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
 
       <div className="card mb-8 p-4 md:p-5">
         {/* row 1: search + result count */}
@@ -65,11 +80,11 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
             const c = categoryById(t.category);
             return (
               <motion.li layout key={`${t.noorPage}-${t.title}`} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.25 }}>
-                <TiltCard href={sourceHref(t.noorUrl)} label={`${t.title}، يفتح صفحة الكتاب على مكتبة نور`}>
+                <TiltCard onOpen={(r) => open(t, r)} label={`افتح كتاب ${t.title}`}>
                   <BookCover title={t.title} color={c.color} image={t.cover} size="sm" />
                   <span className="mt-2 flex items-center justify-between gap-2 text-[11px] muted">
                     <span className="truncate">{c.label}</span>
-                    <span className="shrink-0 gold">مكتبة نور ↗</span>
+                    <span className="shrink-0 gold">افتح الكتاب</span>
                   </span>
                 </TiltCard>
               </motion.li>
@@ -78,6 +93,8 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
         </AnimatePresence>
       </motion.ul>
       {list.length === 0 && <p className="py-10 text-center muted">لا توجد نتائج.</p>}
+      {opening && <BookOpener from={opening} onDone={opened} />}
+      <BookModal book={modal} onClose={close} />
     </section>
   );
 }

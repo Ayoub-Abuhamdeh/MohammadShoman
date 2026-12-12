@@ -28,4 +28,21 @@ export function scrollToTarget(target: string | HTMLElement | number, immediate 
   }
 }
 
+/** Freeze the page behind a popup. Counted, so nested popups unlock correctly. */
+let locks = 0;
+export function lockScroll() {
+  if (locks++ > 0) return;
+  lenis?.stop();
+  const html = document.documentElement;
+  html.style.overflow = 'hidden';
+  html.style.overscrollBehavior = 'none';
+}
+export function unlockScroll() {
+  if (locks === 0 || --locks > 0) return;
+  const html = document.documentElement;
+  html.style.overflow = '';
+  html.style.overscrollBehavior = '';
+  lenis?.start();
+}
+
 export { gsap, ScrollTrigger };
