@@ -2,7 +2,7 @@
 
 Single-page Arabic (RTL) portfolio site. Static build, no backend, no analytics.
 
-Source of truth for all content: `01-verified-content.md` (facts) and `02-website-sections.md` (sections). The build spec is `03-claude-code-prompt.md`.
+All content comes from verified sources only; each fact on the page links to its source (S1–S15, listed in `src/data/sources.ts`).
 
 ## Stack
 
@@ -29,7 +29,7 @@ npm run preview   # serve dist/ locally
 
 ```
 src/
-  data/          typed data built from 01-verified-content.md
+  data/          typed data from the verified sources
     profile.ts     identity, birth, stats
     timeline.ts    10 milestones (§5), character stage, upload-date flag
     books.ts       9 featured books (§6) + 97 noor-book listings (§8); categories inferred from titles
