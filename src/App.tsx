@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { CategoryId } from './data/books';
 import { initSmoothScroll, scrollToTarget, ScrollTrigger } from './lib/scroll';
 import IntroLoader from './components/IntroLoader';
+import WelcomeQuote from './components/WelcomeQuote';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Timeline from './components/Timeline';
@@ -40,6 +41,7 @@ export default function App() {
         تخطَّ إلى المحتوى
       </a>
       <IntroLoader />
+      <WelcomeQuote />
       <Header />
       <main id="main">
         <Hero />

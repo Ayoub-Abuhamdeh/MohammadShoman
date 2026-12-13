@@ -5,6 +5,9 @@ import { prefersReducedMotion } from '../lib/motion';
 import { Rosette } from './Ornaments';
 
 const KEY = 'introShown';
+/** Fired once the opening screen is gone (or was never shown); the welcome فائدة waits for it. */
+export const INTRO_DONE = 'intro-done';
+const announceDone = () => { (window as Window & { __introDone?: boolean }).__introDone = true; window.dispatchEvent(new Event(INTRO_DONE)); };
 // Phones get a shorter, lighter intro (no glow filter, no spinning rosette) so it never feels stuck.
 const isSmall = () => typeof window !== 'undefined' && (window.matchMedia('(max-width: 767px)').matches || window.matchMedia('(pointer: coarse)').matches);
 
@@ -18,7 +21,7 @@ export default function IntroLoader() {
   const [small] = useState(isSmall);
 
   useEffect(() => {
-    if (!show) { document.documentElement.style.overflow = ''; return; }
+    if (!show) { document.documentElement.style.overflow = ''; announceDone(); return; }
     try { sessionStorage.setItem(KEY, '1'); } catch { /* ignore */ }
     document.documentElement.style.overflow = 'hidden';
     // wait briefly for the calligraphy font so the stroke draws real letterforms (never more than 700ms).

@@ -17,6 +17,8 @@ export default function DailyQuote() {
   const [i, setI] = useState(firstIndex);
   const q = quotes[i];
   const go = (d: number) => setI((n) => (n + d + quotes.length) % quotes.length);
+  /** Any other فائدة, picked at random. */
+  const random = () => setI((n) => { const r = Math.floor(Math.random() * (quotes.length - 1)); return r >= n ? r + 1 : r; });
   // swipe left/right on phones
   const x0 = useRef<number | null>(null);
   const open = (e: React.MouseEvent<HTMLButtonElement>) => openBookFrom(q.book.slug, e.currentTarget);
@@ -54,6 +56,12 @@ export default function DailyQuote() {
           </span>
           <button type="button" onClick={() => go(1)} aria-label="الفائدة التالية" className="btn-ghost h-9 w-9 shrink-0 justify-center rounded-full" style={{ padding: 0 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+          </button>
+          <button type="button" onClick={random} aria-label="فائدة عشوائية" title="فائدة عشوائية" className="btn-ghost ms-1 h-9 w-9 shrink-0 justify-center rounded-full gold" style={{ padding: 0 }}>
+            {/* shuffle */}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+            </svg>
           </button>
         </div>
       </div>
