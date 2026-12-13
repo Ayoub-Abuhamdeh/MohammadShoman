@@ -153,6 +153,8 @@ function Rig({ selectedId }: { selectedId: string | null }) {
 }
 
 interface Props {
+  /** false = stop drawing (shelf is off screen) */
+  active: boolean;
   hoveredId: string | null;
   selectedId: string | null;
   onHover: (id: string | null) => void;
@@ -160,8 +162,9 @@ interface Props {
   onOpened: (id: string) => void;
 }
 
-export default function BookshelfCanvas({ hoveredId, selectedId, onHover, onSelect, onOpened }: Props) {
+export default function BookshelfCanvas({ active, hoveredId, selectedId, onHover, onSelect, onOpened }: Props) {
   const [fontsReady, setFontsReady] = useState(false);
+  const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   useEffect(() => {
     let alive = true;
     Promise.all([document.fonts.load('700 48px "Aref Ruqaa"'), document.fonts.load('400 28px "Aref Ruqaa"'), document.fonts.load('500 22px "Reem Kufi"')])
@@ -171,7 +174,7 @@ export default function BookshelfCanvas({ hoveredId, selectedId, onHover, onSele
   }, []);
 
   return (
-    <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0, 6], fov: 40 }} gl={{ antialias: true }}
+    <Canvas frameloop={active ? 'always' : 'never'} dpr={coarse ? [1, 1.5] : [1, 1.75]} camera={{ position: [0, 0, 6], fov: 40 }} gl={{ antialias: true }}
       onPointerMissed={() => onHover(null)} aria-label="رف الكتب ثلاثي الأبعاد">
       <color attach="background" args={['#101b16']} />
       <hemisphereLight args={['#fff6e0', '#1a2a20', 0.6]} />

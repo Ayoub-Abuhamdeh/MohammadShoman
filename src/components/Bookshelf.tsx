@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { featuredBooks, categoryById } from '../data/books';
 import { hasWebGL, useInView, useReducedMotion } from '../lib/hooks';
@@ -29,6 +29,16 @@ export default function Bookshelf() {
   const webgl = useMemo(() => hasWebGL(), []);
   const use3D = webgl && !reduce;
   const [ref, near] = useInView<HTMLDivElement>('600px');
+  // draw the 3D shelf only while it is on screen (it is heavy on phones and slowed scrolling everywhere below it)
+  const [secRef, onScreen] = useInView<HTMLElement>('150px', false);
+  // build it when the browser is idle, not in the middle of a scroll
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!near || ready) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) { const id = w.requestIdleCallback(() => setReady(true), { timeout: 1500 }); return () => w.cancelIdleCallback?.(id); }
+    const t = setTimeout(() => setReady(true), 300); return () => clearTimeout(t);
+  }, [near, ready]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [modalId, setModalId] = useState<string | null>(null);
@@ -47,7 +57,7 @@ export default function Bookshelf() {
   const book = featuredBooks.find((b) => b.id === modalId) ?? null;
 
   return (
-    <section id="bookshelf" aria-labelledby="shelf-title" className="section">
+    <section ref={secRef} id="bookshelf" aria-labelledby="shelf-title" className="section">
       <SectionTitle id="shelf-title" title="المكتبة"
         sub={<>كتب مختارة ذات بيانات كاملة. {use3D ? 'مرّر المؤشر على كتاب ثم اضغط لفتحه.' : 'اضغط على كتاب لعرض تفاصيله.'}</>} />
 
@@ -55,9 +65,9 @@ export default function Bookshelf() {
       {use3D ? (
         <div>
           <div ref={ref} className="relative h-[460px] overflow-hidden rounded-2xl border md:h-[560px]" style={{ borderColor: 'var(--line)', background: '#101b16' }}>
-            {near ? (
+            {ready ? (
               <Suspense fallback={<div className="grid h-full place-items-center text-ivory/70">جارٍ تحميل الرف…</div>}>
-                <BookshelfCanvas hoveredId={hovered} selectedId={selected} onHover={setHovered} onSelect={select} onOpened={onOpened} />
+                <BookshelfCanvas active={onScreen || !!selected} hoveredId={hovered} selectedId={selected} onHover={setHovered} onSelect={select} onOpened={onOpened} />
               </Suspense>
             ) : <div className="grid h-full place-items-center text-ivory/70">…</div>}
             {selected && !modalId && (

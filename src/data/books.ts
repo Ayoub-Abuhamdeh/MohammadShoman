@@ -4,6 +4,7 @@ import { NOOR_EBOOK, noorSlugs } from './noorLinks';
 import { coverFile } from './noorCovers';
 import { SUNAN_DRIVE_ID, driveExtras, driveFile, driveIds, driveOnly } from './drive';
 import { bookInfo } from './bookInfo';
+import { hdCovers } from './hdCovers';
 
 export type CategoryId = 'zuhd' | 'akhira' | 'quran' | 'asma' | 'ibadat' | 'hadith' | 'family' | 'turath';
 
@@ -262,7 +263,7 @@ const sunanTitle: LibraryTitle = {
 };
 
 export const libraryTitles: LibraryTitle[] = [...toTitles(page1, 1), ...toTitles(page2, 2), ...toTitles(page3, 3), sunanTitle, ...fromDrive]
-  .map((t) => ({ ...t, ...bookInfo[t.title] }));
+  .map((t) => ({ ...t, ...bookInfo[t.title], cover: hdCovers[t.title] ?? t.cover }));
 
 // Featured books take the real cover and Drive file of the same title in the library, when it is there.
 for (const b of featuredBooks) {
