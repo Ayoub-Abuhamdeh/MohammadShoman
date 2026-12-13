@@ -52,11 +52,9 @@ export default function DailyQuote() {
           <button type="button" onClick={() => go(-1)} aria-label="الفائدة السابقة" className="btn-ghost h-9 w-9 shrink-0 justify-center rounded-full" style={{ padding: 0 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </button>
-          <div className="flex items-center gap-1.5" aria-label={`الفائدة ${i + 1} من ${quotes.length}`} role="img">
-            {quotes.map((_, k) => (
-              <span key={k} className="h-1.5 rounded-full transition-all duration-300" style={{ width: k === i ? 18 : 6, background: k === i ? 'var(--gold)' : 'color-mix(in srgb, var(--gold) 35%, transparent)' }} />
-            ))}
-          </div>
+          <span className="min-w-[4.5rem] text-center text-sm tabular-nums muted" aria-label={`الفائدة ${i + 1} من ${quotes.length}`}>
+            <span className="font-bold gold">{i + 1}</span> / {quotes.length}
+          </span>
           <button type="button" onClick={() => go(1)} className="btn-ghost shrink-0 whitespace-nowrap px-3 py-1.5 text-sm">
             فائدة أخرى
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>

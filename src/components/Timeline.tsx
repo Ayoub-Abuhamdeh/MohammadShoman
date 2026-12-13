@@ -6,10 +6,14 @@ import { toEastern } from '../lib/arabic';
 import LifeCharacter, { StageIcon } from './LifeCharacter';
 import Decor from './Decor';
 import SourceTip from './SourceTip';
+import BooksPerYear from './BooksPerYear';
+import { booksByYear } from '../data/bookYears';
 import { Rosette, TitleOrnament, starPoints } from './Ornaments';
 
 const isYear = (l: string) => /^\d{4}$/.test(l);
 const displayLabel = (l: string) => (isYear(l) ? toEastern(l) : l);
+/** Books dated to a card's Hijri year (see BooksPerYear). */
+const perHijri = new Map(booksByYear().years.map((y) => [y.hijri, y.books.length]));
 
 function Card({ e, compact = false }: { e: TimelineEntry; compact?: boolean }) {
   return (
@@ -29,6 +33,9 @@ function Card({ e, compact = false }: { e: TimelineEntry; compact?: boolean }) {
         </span>
       )}
       <p className="mt-2 text-[15px] leading-8">{e.body}</p>
+      {!!(e.hijri && perHijri.get(parseInt(e.hijri))) && (
+        <p className="mt-auto pt-2 text-sm gold">كتب هذه السنة: {toEastern(perHijri.get(parseInt(e.hijri!))!)}</p>
+      )}
     </article>
   );
 }
@@ -289,6 +296,7 @@ export default function Timeline() {
   return (
     <section id="timeline" aria-labelledby="timeline-title" className="relative">
       {reduce ? <StaticTimeline /> : mobile ? <SwipeTimeline hidden={hidden} setHidden={setHidden} /> : <PinnedTimeline hidden={hidden} setHidden={setHidden} />}
+      <BooksPerYear />
     </section>
   );
 }
