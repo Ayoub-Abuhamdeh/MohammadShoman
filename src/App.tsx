@@ -9,7 +9,6 @@ import Bookshelf from './components/Bookshelf';
 import Library from './components/Library';
 import StartPaths from './components/StartPaths';
 import DailyQuote from './components/DailyQuote';
-import Manuscripts from './components/Manuscripts';
 import KnowledgeTree from './components/KnowledgeTree';
 import Fields from './components/Fields';
 import Publishers from './components/Publishers';
@@ -51,7 +50,6 @@ export default function App() {
         <Bookshelf />
         <StartPaths />
         <Library filter={filter} setFilter={setFilter} />
-        <Manuscripts />
         <Divider />
         <KnowledgeTree />
         <Divider />
