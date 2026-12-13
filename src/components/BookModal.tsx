@@ -3,10 +3,14 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { categoryById, featuredBooks, type FeaturedBook, type LibraryTitle } from '../data/books';
 import { sourceById, sourceHref } from '../data/sources';
+import { bookYear, gregorianOf } from '../data/bookYears';
 import { lockScroll, unlockScroll } from '../lib/scroll';
 import BookCover from './BookCover';
 import { bookUrl } from '../lib/bookLink';
 import { listKey, STATUS_TEXT, toggleStatus, useReadingList, type ListStatus } from '../lib/readingList';
+
+/** "1422هـ (2001–2002م)" */
+const yearText = (h: number) => { const [a, b] = gregorianOf(h); return `${h}هـ (${a}–${b}م)`; };
 
 /** A Drive file link -> its in-page viewer (null for anything else). */
 const drivePreview = (url?: string) => {
@@ -145,6 +149,11 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
   const b = book ? resolveBook(book) : null;
   const featured = b && isFeatured(b) ? b : null;
   const listed = b && !isFeatured(b) ? b : null;
+  // the year row only when the edition row does not already say it
+  const ly = listed ? bookYear(listed.title) : null;
+  const listedYear = ly && !listed?.edition?.includes(String(ly.hijri)) ? ly : null;
+  // featured books are named without the edition note; the first edition of «الخوف من الله تعالى» is its (الطبعة 1)
+  const featuredYear = featured ? bookYear(featured.title) ?? bookYear(`${featured.title} (الطبعة 1)`) : null;
   const color = featured ? featured.color : listed ? categoryById(listed.category).color : '';
   const cover = featured ? featured.coverImage : listed?.cover;
   // read on the family's Drive (clean PDF) when the book is there; Noor stays as a second link
@@ -191,13 +200,14 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
                 <p className="mt-1 text-sm muted">{featured.topic}</p>
                 <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                   <dt className="muted">الناشر</dt><dd>{featured.publisher ?? NA}</dd>
-                  <dt className="muted">السنة</dt><dd>{featured.year ?? NA}</dd>
+                  <dt className="muted">السنة</dt><dd>{featured.year ?? (featuredYear ? yearText(featuredYear.hijri) : NA)}</dd>
                   <dt className="muted">الصفحات</dt><dd>{featured.pages ?? NA}</dd>
                 </dl>
               </>
             )}
-            {listed && (listed.pages || listed.edition || listed.publisher) && (
+            {listed && (listed.pages || listed.edition || listed.publisher || listedYear) && (
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                {listedYear && <><dt className="muted">{listedYear.basis === 'release' ? 'سنة الطبعة الأولى' : 'سنة التأليف'}</dt><dd>{yearText(listedYear.hijri)}</dd></>}
                 {listed.publisher && <><dt className="muted">الناشر</dt><dd>{listed.publisher}</dd></>}
                 {listed.edition && <><dt className="muted">الطبعة</dt><dd>{listed.edition}</dd></>}
                 {listed.pages && <><dt className="muted">الصفحات</dt><dd>{listed.pages} (نسخة PDF)</dd></>}

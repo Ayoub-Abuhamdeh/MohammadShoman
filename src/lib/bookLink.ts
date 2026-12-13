@@ -56,3 +56,17 @@ export function useBookRoute<T>(find: (key: string) => T | null, show: (book: T 
     return () => { window.removeEventListener('popstate', apply); window.removeEventListener('hashchange', apply); };
   }, []);
 }
+
+/** Ask the full list to open one of its books with the "open book" animation, starting from an element on the page. */
+export const OPEN_BOOK = 'open-book';
+export interface OpenBookDetail { slug: string; rect: DOMRect }
+/** Where the animated book starts: the element itself when it is a cover, else a small book centred on it. */
+export function bookRect(el: Element): DOMRect {
+  const r = el.getBoundingClientRect();
+  if (r.height >= r.width * 1.1 && r.width >= 40) return r;
+  const w = 60, h = 80;
+  return new DOMRect(r.left + r.width / 2 - w / 2, r.top + r.height / 2 - h / 2, w, h);
+}
+export function openBookFrom(slug: string, el: Element) {
+  window.dispatchEvent(new CustomEvent<OpenBookDetail>(OPEN_BOOK, { detail: { slug, rect: bookRect(el) } }));
+}

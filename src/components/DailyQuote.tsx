@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { quotes } from '../data/quotes';
-import { pushBook } from '../lib/bookLink';
+import { openBookFrom } from '../lib/bookLink';
 
 /** A different passage on each visit (never the same one twice in a row). */
 function firstIndex() {
@@ -19,10 +19,7 @@ export default function DailyQuote() {
   const go = (d: number) => setI((n) => (n + d + quotes.length) % quotes.length);
   // swipe left/right on phones
   const x0 = useRef<number | null>(null);
-  const open = () => {
-    pushBook(q.book.slug);
-    window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
-  };
+  const open = (e: React.MouseEvent<HTMLButtonElement>) => openBookFrom(q.book.slug, e.currentTarget);
 
   return (
     <section aria-labelledby="quote-title" className="section">
@@ -55,8 +52,7 @@ export default function DailyQuote() {
           <span className="min-w-[4.5rem] text-center text-sm tabular-nums muted" aria-label={`الفائدة ${i + 1} من ${quotes.length}`}>
             <span className="font-bold gold">{i + 1}</span> / {quotes.length}
           </span>
-          <button type="button" onClick={() => go(1)} className="btn-ghost shrink-0 whitespace-nowrap px-3 py-1.5 text-sm">
-            فائدة أخرى
+          <button type="button" onClick={() => go(1)} aria-label="الفائدة التالية" className="btn-ghost h-9 w-9 shrink-0 justify-center rounded-full" style={{ padding: 0 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
         </div>

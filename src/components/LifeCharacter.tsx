@@ -160,18 +160,10 @@ export function StageIcon({ stage, className = '' }: { stage: Stage; className?:
 interface Props {
   stage: Stage;
   progress: number; // 0..1 overall life progress (used for gradual posture/scale)
-  hidden?: boolean;
   className?: string;
 }
 
-export default function LifeCharacter({ stage, progress, hidden, className = '' }: Props) {
-  if (hidden) {
-    return (
-      <div className={`grid place-items-center ${className}`} aria-live="polite">
-        <StageIcon stage={stage} className="h-14 w-14 gold" />
-      </div>
-    );
-  }
+export default function LifeCharacter({ stage, progress, className = '' }: Props) {
   // gradual growth: small → tall, then stays upright
   const scale = 0.88 + Math.min(progress, 0.6) * 0.2;
   return (

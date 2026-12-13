@@ -1,20 +1,21 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { featuredBooks, categoryById } from '../data/books';
 import { hasWebGL, useInView, useReducedMotion } from '../lib/hooks';
 import BookModal from './BookModal';
-import { closeBook, pushBook, replaceBook, useBookRoute } from '../lib/bookLink';
+import BookOpener, { type OpenFrom } from './BookOpener';
+import { bookRect, closeBook, pushBook, replaceBook, useBookRoute } from '../lib/bookLink';
 import BookCover from './BookCover';
 import { SectionTitle } from './Ornaments';
 
 const BookshelfCanvas = lazy(() => import('./BookshelfCanvas'));
 
-function FeaturedGrid2D({ onOpen }: { onOpen: (id: string) => void }) {
+function FeaturedGrid2D({ onOpen }: { onOpen: (id: string, rect?: DOMRect) => void }) {
   return (
     <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
       {featuredBooks.map((b) => (
         <li key={b.id}>
-          <button onClick={() => onOpen(b.id)} aria-label={`افتح تفاصيل كتاب ${b.title}`}
+          <button onClick={(e) => onOpen(b.id, e.currentTarget.getBoundingClientRect())} aria-label={`افتح تفاصيل كتاب ${b.title}`}
             className="block w-full transition-transform duration-300 hover:-translate-y-2 hover:rotate-[-1.5deg]">
             <BookCover title={b.title} color={b.color} category={categoryById(b.category).label} image={b.coverImage} />
           </button>
@@ -40,18 +41,30 @@ export default function Bookshelf() {
     const t = setTimeout(() => setReady(true), 300); return () => clearTimeout(t);
   }, [near, ready]);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
   const [modalId, setModalId] = useState<string | null>(null);
+  // the same "open book" moment as the full list: the book lifts, opens, then flies into the popup
+  const [opening, setOpening] = useState<(OpenFrom & { id: string }) | null>(null);
+  const [handoff, setHandoff] = useState(false);
+  const lastTap = useRef<{ x: number; y: number } | null>(null); // where the 3D shelf was tapped
 
-  const select = useCallback((id: string) => {
-    if (use3D) { setSelected(id); setModalId(null); } else { setModalId(id); pushBook(id); }
-  }, [use3D]);
-  const onOpened = useCallback((id: string) => { setModalId(id); pushBook(id); }, []);
-  const close = useCallback(() => { setModalId(null); setSelected(null); closeBook(); }, []);
+  const select = useCallback((id: string, rect?: DOMRect) => {
+    const b = featuredBooks.find((x) => x.id === id);
+    if (!b) return;
+    if (reduce) { setModalId(id); pushBook(id); return; }
+    let r = rect;
+    if (!r && lastTap.current) r = new DOMRect(lastTap.current.x - 30, lastTap.current.y - 40, 60, 80);
+    if (!r) r = new DOMRect(window.innerWidth / 2 - 30, window.innerHeight / 2 - 40, 60, 80);
+    setOpening({ rect: r, title: b.title, color: b.color, cover: b.coverImage, id });
+  }, [reduce]);
+  const opened = useCallback(() => {
+    setOpening((o) => { if (o) { setModalId(o.id); setHandoff(true); pushBook(o.id); } return o; });
+  }, []);
+  const landed = useCallback(() => { setHandoff(false); setOpening(null); }, []);
+  const close = useCallback(() => { setModalId(null); closeBook(); }, []);
   // a shared link (#book=<id>) opens its book; the back button closes it
   useBookRoute((k) => featuredBooks.find((b) => b.id === k) ?? null, (b) => {
+    if (b) { setOpening(null); setHandoff(false); }
     setModalId(b?.id ?? null);
-    if (!b) setSelected(null);
   });
 
   const book = featuredBooks.find((b) => b.id === modalId) ?? null;
@@ -64,15 +77,12 @@ export default function Bookshelf() {
       <h3 className="mb-4 font-display text-2xl font-bold gold">كتب مختارة</h3>
       {use3D ? (
         <div>
-          <div ref={ref} className="relative h-[460px] overflow-hidden rounded-2xl border md:h-[560px]" style={{ borderColor: 'var(--line)', background: '#101b16' }}>
+          <div ref={ref} onPointerDown={(e) => { lastTap.current = { x: e.clientX, y: e.clientY }; }} className="relative h-[460px] overflow-hidden rounded-2xl border md:h-[560px]" style={{ borderColor: 'var(--line)', background: '#101b16' }}>
             {ready ? (
               <Suspense fallback={<div className="grid h-full place-items-center text-ivory/70">جارٍ تحميل الرف…</div>}>
-                <BookshelfCanvas active={onScreen || !!selected} hoveredId={hovered} selectedId={selected} onHover={setHovered} onSelect={select} onOpened={onOpened} />
+                <BookshelfCanvas active={onScreen} hoveredId={hovered} selectedId={null} onHover={setHovered} onSelect={(id) => select(id)} onOpened={() => {}} />
               </Suspense>
             ) : <div className="grid h-full place-items-center text-ivory/70">…</div>}
-            {selected && !modalId && (
-              <button onClick={close} className="absolute end-4 top-4 rounded-full bg-black/40 px-3 py-1 text-sm text-ivory">✕ رجوع</button>
-            )}
           </div>
           {/* keyboard access to the 3D books */}
           <div className="mt-4 flex flex-wrap gap-2" aria-label="اختر كتاباً من الرف">
@@ -80,7 +90,7 @@ export default function Bookshelf() {
               <motion.button key={b.id} whileHover={{ y: -2 }}
                 onFocus={() => setHovered(b.id)} onBlur={() => setHovered(null)}
                 onMouseEnter={() => setHovered(b.id)} onMouseLeave={() => setHovered(null)}
-                onClick={() => select(b.id)}
+                onClick={(e) => select(b.id, bookRect(e.currentTarget))}
                 aria-label={`افتح كتاب ${b.title}`}
                 className="chip max-w-[18rem] truncate text-start" aria-pressed={hovered === b.id}>
                 {b.title}
@@ -91,8 +101,9 @@ export default function Bookshelf() {
       ) : (
         <FeaturedGrid2D onOpen={select} />
       )}
-      <BookModal book={book} onClose={close} items={featuredBooks}
-        onNavigate={(b) => { const id = (b as typeof featuredBooks[number]).id; setModalId(id); replaceBook(id); if (use3D) setSelected(id); }} />
+      {opening && <BookOpener from={opening} onOpened={opened} onDone={landed} />}
+      <BookModal book={book} onClose={close} items={featuredBooks} handoff={handoff}
+        onNavigate={(b) => { const id = (b as typeof featuredBooks[number]).id; setModalId(id); replaceBook(id); }} />
     </section>
   );
 }

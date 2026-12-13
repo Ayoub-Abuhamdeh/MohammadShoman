@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { profile } from '../data/profile';
+import { bookCount } from '../data/stats';
 import { useInView, useReducedMotion } from '../lib/hooks';
 import { scrollToTarget } from '../lib/scroll';
 import SourceTip from './SourceTip';
@@ -25,7 +26,7 @@ function Counter({ value, prefix, start }: { value: number; prefix: string; star
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [start, value, from, reduce]);
-  return <span>{prefix}{n}</span>;
+  return <span>{prefix}{value >= 10000 ? n.toLocaleString('en-US') : n}</span>;
 }
 
 function Lattice() {
@@ -67,7 +68,7 @@ export default function Hero() {
   const info = [
     { k: 'وُلد في', v: `عمّان، ${profile.birth.gregorian}`, s: `(${profile.birth.hijri})`, ids: ['S1'] },
     { k: 'أصله من', v: profile.origin, s: '', ids: ['S1'] },
-    { k: 'أكثر من', v: '95 عنواناً', s: 'منشوراً', ids: ['S1', 'S2', 'S3'] },
+    { k: 'مؤلفاته', v: `${bookCount} كتاباً`, s: 'في المكتبة', ids: ['S1', 'S2', 'S3', 'S4'] },
   ];
 
   return (

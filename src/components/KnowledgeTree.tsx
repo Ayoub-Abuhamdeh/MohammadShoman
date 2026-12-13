@@ -57,9 +57,6 @@ export default function KnowledgeTree() {
             </div>
           );
         })}
-        <p className="absolute inset-x-0 top-full mt-4 text-center sm:mt-2 text-xs sm:text-sm" style={{ color: 'var(--muted)', opacity: inView ? 1 : 0, transition: 'opacity .6s 1.2s' }}>
-          له تلاميذ كثيرون في عمّان
-        </p>
       </div>
     </section>
   );

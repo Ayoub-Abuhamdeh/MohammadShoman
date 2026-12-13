@@ -1,31 +1,10 @@
 import { motion } from 'framer-motion';
-import { STATUS_LABELS, works2005, type ManuscriptStatus } from '../data/manuscripts';
+import { works2005 } from '../data/manuscripts';
 import SourceTip from './SourceTip';
-
-const LISTED: ManuscriptStatus[] = ['printed', 'inPressIbnAffan', 'inPressBaytAlAfkar'];
 
 export default function Manuscripts() {
   return (
-    <section aria-labelledby="w2005-title" className="section pt-0">
-      {/* §7: works as the 2005 biography listed them */}
-      <div className="mb-4 flex items-center gap-3">
-        <h3 id="w2005-title" className="font-display text-2xl font-bold gold">مؤلفاته كما ذكرتها ترجمة 2005</h3>
-        <SourceTip ids={['S1']} />
-      </div>
-      <p className="mb-6 text-sm muted">الحالة المذكورة هي حالتها سنة 2005.</p>
-      <div className="mb-14 grid gap-4 md:grid-cols-3">
-        {LISTED.map((st, i) => (
-          <motion.div key={st} className="card p-5" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.12 }}>
-            <p className="mb-3 font-display font-bold" style={{ color: 'var(--accent)' }}>{STATUS_LABELS[st]}</p>
-            <ul className="space-y-1 text-sm">
-              {works2005[st].map((t) => (
-                <li key={t} className="flex gap-2"><span className="gold" aria-hidden="true">۞</span>{t}</li>
-              ))}
-            </ul>
-          </motion.div>
-        ))}
-      </div>
-
+    <section aria-labelledby="ms-title" className="section pt-0">
       <div className="mb-4 flex items-center gap-3">
         <h3 id="ms-title" className="font-display text-2xl font-bold gold">مخطوطات سنة 2005</h3>
         <SourceTip ids={['S1']} />

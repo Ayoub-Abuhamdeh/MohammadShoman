@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { timeline, type TimelineEntry } from '../data/timeline';
-import { useIsMobile, useLocalStorage, useReducedMotion } from '../lib/hooks';
+import { useIsMobile, useReducedMotion } from '../lib/hooks';
 import { gsap, ScrollTrigger, scrollToTarget } from '../lib/scroll';
 import { toEastern } from '../lib/arabic';
 import LifeCharacter, { StageIcon } from './LifeCharacter';
 import Decor from './Decor';
 import SourceTip from './SourceTip';
-import BooksPerYear from './BooksPerYear';
+import BooksPerYear, { SHOW_YEAR } from './BooksPerYear';
 import { booksByYear } from '../data/bookYears';
 import { Rosette, TitleOrnament, starPoints } from './Ornaments';
 
@@ -34,33 +34,12 @@ function Card({ e, compact = false }: { e: TimelineEntry; compact?: boolean }) {
       )}
       <p className="mt-2 text-[15px] leading-8">{e.body}</p>
       {!!(e.hijri && perHijri.get(parseInt(e.hijri))) && (
-        <p className="mt-auto pt-2 text-sm gold">كتب هذه السنة: {toEastern(perHijri.get(parseInt(e.hijri!))!)}</p>
+        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(SHOW_YEAR, { detail: parseInt(e.hijri!) }))}
+          className="mt-auto w-fit pt-2 text-start text-sm gold hover:underline">
+          كتب هذه السنة: {toEastern(perHijri.get(parseInt(e.hijri!))!)} ←
+        </button>
       )}
     </article>
-  );
-}
-
-function Settings({ hidden, setHidden }: { hidden: boolean; setHidden: (v: boolean) => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="إعدادات الخط الزمني"
-        className="grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line)', background: 'var(--card)' }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-        </svg>
-      </button>
-      {open && (
-        <div className="card absolute end-0 top-12 z-40 w-56 p-3 text-sm shadow-xl">
-          <label className="flex cursor-pointer items-center gap-2">
-            <input type="checkbox" checked={hidden} onChange={(ev) => setHidden(ev.target.checked)} className="h-4 w-4 accent-[#C9A24A]" />
-            إخفاء الشخصية
-          </label>
-          <p className="mt-1 text-xs muted">تُستبدل الشخصية بأيقونات: مهد، قلم، كتاب، كتابة.</p>
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -92,12 +71,12 @@ const Heading = () => (
   <div>
     <TitleOrnament start />
     <h2 id="timeline-title" className="section-title">رحلة العمر</h2>
-    <p className="muted">محطات موثّقة من سيرته.</p>
+    <p className="muted">محطات موثّقة من سيرته، ثم كتبه سنة بعد سنة.</p>
   </div>
 );
 
 /** Desktop: pinned section, vertical scroll drives a horizontal RTL track. */
-function PinnedTimeline({ hidden, setHidden }: { hidden: boolean; setHidden: (v: boolean) => void }) {
+function PinnedTimeline() {
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const charRef = useRef<HTMLDivElement>(null);
@@ -180,7 +159,6 @@ function PinnedTimeline({ hidden, setHidden }: { hidden: boolean; setHidden: (v:
       </div>
       <div className="relative mx-auto flex w-full max-w-6xl items-start justify-between px-5">
         <Heading />
-        <Settings hidden={hidden} setHidden={setHidden} />
       </div>
 
       <div className="relative flex flex-1 flex-col justify-center">
@@ -202,7 +180,7 @@ function PinnedTimeline({ hidden, setHidden }: { hidden: boolean; setHidden: (v:
           <div className="absolute inset-x-0 bottom-0 h-px" style={{ background: 'linear-gradient(90deg, transparent, var(--gold) 15%, var(--gold) 85%, transparent)' }} />
           <div ref={charRef} className="idle absolute bottom-0 left-1/2 h-[120px] w-[90px] -translate-x-1/2" style={{ color: 'var(--accent)' }}>
             <div style={{ transform: 'scaleX(var(--flip, 1))', height: '100%' }}>
-              <LifeCharacter stage={stage} progress={progress} hidden={hidden} className="h-full w-full" />
+              <LifeCharacter stage={stage} progress={progress} className="h-full w-full" />
             </div>
           </div>
         </div>
@@ -216,7 +194,7 @@ function PinnedTimeline({ hidden, setHidden }: { hidden: boolean; setHidden: (v:
 }
 
 /** Mobile: native horizontal scroll with snap; character shrinks and sits above the cards. */
-function SwipeTimeline({ hidden, setHidden }: { hidden: boolean; setHidden: (v: boolean) => void }) {
+function SwipeTimeline() {
   const scroller = useRef<HTMLDivElement>(null);
   const charRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -252,10 +230,9 @@ function SwipeTimeline({ hidden, setHidden }: { hidden: boolean; setHidden: (v: 
     <div className="py-20">
       <div className="mb-6 flex items-start justify-between px-5">
         <Heading />
-        <Settings hidden={hidden} setHidden={setHidden} />
       </div>
       <div ref={charRef} className="idle mx-auto h-24 w-20" style={{ color: 'var(--accent)' }}>
-        <LifeCharacter stage={timeline[active].stage} progress={active / (timeline.length - 1)} hidden={hidden} className="h-full w-full" />
+        <LifeCharacter stage={timeline[active].stage} progress={active / (timeline.length - 1)} className="h-full w-full" />
       </div>
       <div className="mx-5 mb-4 h-px bg-gold/70" />
       <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[10vw] pb-4" tabIndex={0} aria-label="الخط الزمني، اسحب أفقياً">
@@ -292,10 +269,9 @@ function StaticTimeline() {
 export default function Timeline() {
   const reduce = useReducedMotion();
   const mobile = useIsMobile();
-  const [hidden, setHidden] = useLocalStorage('hideCharacter', false);
   return (
     <section id="timeline" aria-labelledby="timeline-title" className="relative">
-      {reduce ? <StaticTimeline /> : mobile ? <SwipeTimeline hidden={hidden} setHidden={setHidden} /> : <PinnedTimeline hidden={hidden} setHidden={setHidden} />}
+      {reduce ? <StaticTimeline /> : mobile ? <SwipeTimeline /> : <PinnedTimeline />}
       <BooksPerYear />
     </section>
   );

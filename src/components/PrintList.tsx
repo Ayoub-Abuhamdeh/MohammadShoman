@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { bookCount } from '../data/stats';
 import { createPortal } from 'react-dom';
 import { categories, libraryTitles } from '../data/books';
 import { profile } from '../data/profile';
@@ -30,7 +31,7 @@ export default function PrintList() {
     <div id="print-list" dir="rtl" lang="ar">
       <header className="pl-head">
         <h1>مؤلفات الشيخ {profile.name}</h1>
-        <p>{libraryTitles.length} كتاباً، مرتبة بحسب الموضوع. التصنيف مبني على العناوين.</p>
+        <p>{bookCount} كتاباً، مرتبة بحسب الموضوع. التصنيف مبني على العناوين.</p>
       </header>
       {categories.map((c) => {
         const books = libraryTitles.filter((t) => t.category === c.id);

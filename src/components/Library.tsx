@@ -6,10 +6,11 @@ import { useReducedMotion } from '../lib/hooks';
 import BookCover from './BookCover';
 import BookModal from './BookModal';
 import BookOpener, { type OpenFrom } from './BookOpener';
-import { closeBook, pushBook, replaceBook, useBookRoute } from '../lib/bookLink';
+import { closeBook, OPEN_BOOK, pushBook, replaceBook, useBookRoute, type OpenBookDetail } from '../lib/bookLink';
 import { STATUS_TEXT, useReadingList } from '../lib/readingList';
 import PrintList, { usePrintList } from './PrintList';
 import TextSearch from './TextSearch';
+import { bookCount } from '../data/stats';
 
 function TiltCard({ children, onOpen, label }: { children: React.ReactNode; onOpen: (rect: DOMRect) => void; label: string }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -68,6 +69,18 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
     if (!t) { setModal(null); return; }
     setOpening(null); setHandoff(false); setModal(t);
   });
+  // other parts of the page (reading paths, books per year, فائدة) open their books here, with the same animation
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    const on = (e: Event) => {
+      const { slug, rect } = (e as CustomEvent<OpenBookDetail>).detail;
+      const t = libraryTitles.find((x) => x.slug === slug);
+      if (t) openRef.current(t, rect);
+    };
+    window.addEventListener(OPEN_BOOK, on);
+    return () => window.removeEventListener(OPEN_BOOK, on);
+  }, []);
   const nq = normalizeArabic(q);
   const saved = useReadingList();
   const savedCount = libraryTitles.filter((t) => saved[t.slug]).length;
@@ -86,7 +99,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   return (
     <section id="library" aria-labelledby="library-title" className="section pt-0">
       <h3 id="library-title" className="mb-2 font-display text-2xl font-bold gold">المكتبة الكاملة</h3>
-      <p className="mb-6 muted">{libraryTitles.length} كتاباً من كتب الشيخ. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
+      <p className="mb-6 muted">{bookCount} كتاباً من كتب الشيخ. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
 
       <div className="card mb-8 p-4 md:p-5">
         {/* row 1: search + result count */}

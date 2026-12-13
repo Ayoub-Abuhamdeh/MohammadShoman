@@ -2,14 +2,8 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { categoryById } from '../data/books';
 import { readingPaths } from '../data/paths';
-import { pushBook } from '../lib/bookLink';
+import { openBookFrom } from '../lib/bookLink';
 import BookCover from './BookCover';
-
-/** Opens a full-list book the same way a shared link does (the full list's popup picks it up). */
-function openBook(slug: string) {
-  pushBook(slug);
-  window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
-}
 
 /** «من أين أبدأ؟»: five short reading paths, five books each, in reading order. */
 export default function StartPaths() {
@@ -43,9 +37,9 @@ export default function StartPaths() {
                     style={{ background: 'var(--gold)', color: '#1B1B1B' }} aria-hidden="true">
                     {(i + 1).toLocaleString('ar-EG')}
                   </span>
-                  <button type="button" onClick={() => openBook(b.slug)} aria-haspopup="dialog" aria-label={`الخطوة ${i + 1}: افتح كتاب ${b.title}`}
+                  <button type="button" onClick={(e) => openBookFrom(b.slug, e.currentTarget.querySelector('[data-cover]') ?? e.currentTarget)} aria-haspopup="dialog" aria-label={`الخطوة ${i + 1}: افتح كتاب ${b.title}`}
                     className="group flex min-w-0 flex-1 items-center gap-3 text-start sm:w-full sm:flex-col sm:text-center">
-                    <span className="w-14 shrink-0 transition-transform duration-200 group-hover:-translate-y-1 sm:w-24">
+                    <span data-cover className="w-14 shrink-0 transition-transform duration-200 group-hover:-translate-y-1 sm:w-24">
                       <BookCover title={b.title} color={categoryById(b.category).color} image={b.cover} size="sm" />
                     </span>
                     <span className="min-w-0">
@@ -59,7 +53,7 @@ export default function StartPaths() {
           </motion.div>
         </AnimatePresence>
       </div>
-      <p className="mt-3 text-xs muted">* هذه المسارات اقتراح من الموقع بحسب عناوين الكتب، وليست من اختيار الشيخ أو عائلته.</p>
+      <p className="mt-3 text-xs muted">* هذه المسارات اقتراح من الموقع بحسب عناوين الكتب، وليست من اختيار الشيخ.</p>
     </section>
   );
 }
