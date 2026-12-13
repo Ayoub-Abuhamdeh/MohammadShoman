@@ -12,10 +12,14 @@ export const treeNodes: TreeNode[] = [
   { id: 'azzam', name: 'عبد الله عزام', relation: 'لازمه نحو 5 سنوات', kind: 'teacher' },
   { id: 'albani', name: 'محمد ناصر الدين الألباني', relation: 'استفاد منه علماً كثيراً', kind: 'teacher' },
   { id: 'self', name: 'محمد شومان الرملي', relation: 'باحث وكاتب إسلامي', kind: 'self' },
-  { id: 'jazazi', name: 'لؤي الجزازي', relation: 'تلميذ، كاتب ترجمته 2005', kind: 'student' },
-  { id: 'group', name: 'تلاميذ كثيرون في عمّان', relation: 'خطباء، وعاظ، مدرسون، كتّاب', kind: 'group' },
+  // students shown by kind, not by name: the source says he has many students in Amman of these four kinds
+  { id: 'khutaba', name: 'الخطباء', relation: 'من تلاميذه في عمّان', kind: 'group' },
+  { id: 'wuaz', name: 'الوعاظ', relation: 'من تلاميذه في عمّان', kind: 'group' },
+  { id: 'mudarrisun', name: 'المدرسون', relation: 'من تلاميذه في عمّان', kind: 'group' },
+  { id: 'kuttab', name: 'الكتّاب', relation: 'من تلاميذه في عمّان', kind: 'group' },
 ];
 
 export const treeEdges: [string, string][] = [
-  ['azzam', 'self'], ['albani', 'self'], ['self', 'jazazi'], ['self', 'group'],
+  ['azzam', 'self'], ['albani', 'self'],
+  ['self', 'khutaba'], ['self', 'wuaz'], ['self', 'mudarrisun'], ['self', 'kuttab'],
 ];

@@ -6,7 +6,8 @@ import { SectionTitle } from './Ornaments';
 
 // positions in a 800x480 box (RTL: first teacher on the right)
 const POS: Record<string, [number, number]> = {
-  azzam: [570, 70], albani: [230, 70], self: [400, 240], jazazi: [570, 410], group: [230, 410],
+  azzam: [570, 60], albani: [230, 60], self: [400, 215],
+  khutaba: [680, 400], wuaz: [507, 400], mudarrisun: [293, 400], kuttab: [120, 400],
 };
 
 export default function KnowledgeTree() {
@@ -17,7 +18,7 @@ export default function KnowledgeTree() {
     <section id="tree" aria-labelledby="tree-title" className="section">
       <SectionTitle id="tree-title" title="الشيوخ والتلاميذ" sub="شجرة العلم: الشيوخ بالاسم وصلة التعلّم فقط." extra={<SourceTip ids={['S1']} />} />
 
-      <div ref={ref} className="relative mx-auto aspect-[800/480] w-full max-w-4xl">
+      <div ref={ref} className="relative mx-auto mb-10 aspect-[800/480] w-full max-w-4xl">
         <svg viewBox="0 0 800 480" className="absolute inset-0 h-full w-full" aria-hidden="true">
           {treeEdges.map(([a, b], i) => {
             const [x1, y1] = POS[a]; const [x2, y2] = POS[b];
@@ -56,6 +57,9 @@ export default function KnowledgeTree() {
             </div>
           );
         })}
+        <p className="absolute inset-x-0 top-full mt-4 text-center sm:mt-2 text-xs sm:text-sm" style={{ color: 'var(--muted)', opacity: inView ? 1 : 0, transition: 'opacity .6s 1.2s' }}>
+          له تلاميذ كثيرون في عمّان
+        </p>
       </div>
     </section>
   );

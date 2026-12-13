@@ -7,6 +7,8 @@ import Hero from './components/Hero';
 import Timeline from './components/Timeline';
 import Bookshelf from './components/Bookshelf';
 import Library from './components/Library';
+import StartPaths from './components/StartPaths';
+import DailyQuote from './components/DailyQuote';
 import Manuscripts from './components/Manuscripts';
 import KnowledgeTree from './components/KnowledgeTree';
 import Fields from './components/Fields';
@@ -44,8 +46,10 @@ export default function App() {
         <Hero />
         <Divider />
         <Timeline />
+        <DailyQuote />
         <Divider />
         <Bookshelf />
+        <StartPaths />
         <Library filter={filter} setFilter={setFilter} />
         <Manuscripts />
         <Divider />

@@ -6,6 +6,14 @@ import { sourceById, sourceHref } from '../data/sources';
 import { lockScroll, unlockScroll } from '../lib/scroll';
 import BookCover from './BookCover';
 import { bookUrl } from '../lib/bookLink';
+import { listKey, STATUS_TEXT, toggleStatus, useReadingList, type ListStatus } from '../lib/readingList';
+
+/** A Drive file link -> its in-page viewer (null for anything else). */
+const drivePreview = (url?: string) => {
+  const m = url?.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+  return m ? `https://drive.google.com/file/d/${m[1]}/preview` : null;
+};
+type Reading = { title: string; src: string; open: string };
 
 const NA = 'غير مذكور';
 
@@ -16,7 +24,7 @@ const isFeatured = (b: ModalBook): b is FeaturedBook => 'id' in b;
 /** If a list title is also a featured book, show the featured book's full details. */
 export function resolveBook(b: ModalBook): ModalBook {
   if (isFeatured(b)) return b;
-  return featuredBooks.find((f) => f.title === b.title || f.downloadUrl === b.noorUrl) ?? b;
+  return featuredBooks.find((f) => f.title === b.title || (!!b.noorUrl && f.downloadUrl === b.noorUrl)) ?? b;
 }
 
 /**
@@ -54,6 +62,19 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
     prevFocus.current = document.activeElement as HTMLElement;
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
+      if (readingRef.current) {
+        // the reader is on top: Esc closes it, Tab stays inside it, arrows do nothing
+        if (e.key === 'Escape') closeReaderRef.current();
+        else if (e.key === 'Tab') {
+          const r = readerRef.current; if (!r) return;
+          const items = Array.from(r.querySelectorAll<HTMLElement>('a[href], button, iframe'));
+          const first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          else if (!r.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        }
+        return;
+      }
       if (e.key === 'Tab') {
         // keep keyboard focus inside the popup until it closes
         const d = dialogRef.current; if (!d) return;
@@ -71,6 +92,37 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
     window.addEventListener('keydown', onKey);
     return () => { unlockScroll(); window.removeEventListener('keydown', onKey); prevFocus.current?.focus?.(); };
   }, [open, onClose]);
+
+  // «اقرأ هنا»: the Drive PDF inside the site. It gets its own history step, so the phone's back button closes it first.
+  const [reading, setReading] = useState<Reading | null>(null);
+  const readingRef = useRef<Reading | null>(null); readingRef.current = reading;
+  const readerRef = useRef<HTMLDivElement>(null);
+  const readerClose = useRef<HTMLButtonElement>(null);
+  const readerFrom = useRef<HTMLElement | null>(null);
+  const [frameReady, setFrameReady] = useState(false);
+  const openReader = (r: Reading) => {
+    readerFrom.current = document.activeElement as HTMLElement;
+    setFrameReady(false);
+    setReading(r);
+    window.history.pushState({ ...window.history.state, reader: true }, '', window.location.href);
+  };
+  const closeReader = () => {
+    if (window.history.state?.reader) window.history.back(); // popstate below hides it
+    else setReading(null);
+  };
+  const closeReaderRef = useRef(closeReader); closeReaderRef.current = closeReader;
+  useEffect(() => {
+    const onPop = () => { if (readingRef.current && !window.history.state?.reader) setReading(null); };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  useEffect(() => { if (!book) setReading(null); }, [book]);
+  useEffect(() => {
+    if (reading) readerClose.current?.focus();
+    else readerFrom.current?.focus?.();
+  }, [reading]);
+
+  const list = useReadingList();
 
   // share: the phone's own share menu where there is one, otherwise copy the link
   const [copied, setCopied] = useState(false);
@@ -95,6 +147,13 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
   const listed = b && !isFeatured(b) ? b : null;
   const color = featured ? featured.color : listed ? categoryById(listed.category).color : '';
   const cover = featured ? featured.coverImage : listed?.cover;
+  // read on the family's Drive (clean PDF) when the book is there; Noor stays as a second link
+  const drive = b?.driveUrl;
+  const noor = featured ? featured.downloadUrl : listed?.noorUrl;
+  const extras = b?.extras ?? [];
+  const preview = drivePreview(drive);
+  const key = b ? listKey(b) : '';
+  const status = list[key] as ListStatus | undefined;
 
   // drawn on <body> so nothing on the page can sit on top of it
   return createPortal(
@@ -137,9 +196,16 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
                 </dl>
               </>
             )}
+            {listed && (listed.pages || listed.edition || listed.publisher) && (
+              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+                {listed.publisher && <><dt className="muted">الناشر</dt><dd>{listed.publisher}</dd></>}
+                {listed.edition && <><dt className="muted">الطبعة</dt><dd>{listed.edition}</dd></>}
+                {listed.pages && <><dt className="muted">الصفحات</dt><dd>{listed.pages} (نسخة PDF)</dd></>}
+              </dl>
+            )}
             {listed && (
               <p className="mt-3 text-sm leading-7 muted">
-                من كتب الشيخ المنشورة على مكتبة نور. التصنيف مبني على العنوان فقط.
+                {listed.noorUrl ? 'من كتب الشيخ المنشورة على مكتبة نور. ' : ''}التصنيف مبني على العنوان فقط.
               </p>
             )}
             <div className="clear-both" />
@@ -150,18 +216,51 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
                 <p className="leading-8">{featured.summary}</p>
               </div>
             )}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href={sourceHref(featured ? featured.downloadUrl : listed!.noorUrl)} target="_blank" rel="noopener noreferrer" className="btn-primary">
-                {featured ? 'تحميل / قراءة' : 'قراءة وتحميل على مكتبة نور'}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
-              </a>
+            <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="قائمتي">
+              <span className="me-1 text-sm muted">قائمتي:</span>
+              {(['later', 'read'] as ListStatus[]).map((st) => (
+                <button key={st} type="button" className="chip inline-flex items-center gap-1.5 text-sm" aria-pressed={status === st} onClick={() => toggleStatus(key, st)}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill={status === st ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    {st === 'later' ? <path d="M6 3h12v18l-6-4-6 4z" /> : <path d="M5 13l4 4L19 7" fill="none" />}
+                  </svg>
+                  {STATUS_TEXT[st]}
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {preview ? (
+                <>
+                  <button type="button" className="btn-primary" aria-haspopup="dialog" onClick={() => openReader({ title: b.title, src: preview, open: drive! })}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z" /></svg>
+                    اقرأ هنا
+                  </button>
+                  <a href={drive} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+                    تحميل
+                  </a>
+                </>
+              ) : (
+                <a href={drive ?? sourceHref(noor!)} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                  {drive ? 'قراءة وتحميل' : featured ? 'تحميل / قراءة' : 'قراءة وتحميل على مكتبة نور'}
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+                </a>
+              )}
+              {drive && noor?.includes('noor-book.com') && (
+                <a href={sourceHref(noor)} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">على مكتبة نور</a>
+              )}
+              {extras.map((x) => {
+                const p = drivePreview(x.url);
+                return p
+                  ? <button key={x.url} type="button" aria-haspopup="dialog" className="btn-ghost text-sm" onClick={() => openReader({ title: `${b.title}: ${x.label}`, src: p, open: x.url })}>{x.label}</button>
+                  : <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">{x.label}</a>;
+              })}
               <button type="button" onClick={share} className="btn-ghost text-sm" aria-live="polite">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   {copied ? <path d="M5 13l4 4L19 7" /> : <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" /></>}
                 </svg>
                 {copied ? 'تم نسخ الرابط' : 'مشاركة الكتاب'}
               </button>
-              {(featured ? featured.sourceIds : [`S${listed!.noorPage}`]).map((id) => {
+              {(featured ? featured.sourceIds : listed!.sourceId ? [listed!.sourceId] : []).map((id) => {
                 const s = sourceById(id)!;
                 return (
                   <a key={id} href={sourceHref(s.url)} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">
@@ -186,6 +285,27 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
               </div>
             )}
           </motion.div>
+        </motion.div>
+      )}
+      {reading && (
+        <motion.div key="reader" ref={readerRef} role="dialog" aria-modal="true" aria-label={`قراءة: ${reading.title}`} data-lenis-prevent
+          className="fixed inset-0 z-[90] flex flex-col" style={{ background: 'var(--bg)' }}
+          initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.25 }}>
+          <div className="flex items-center gap-3 border-b px-3 py-2 sm:px-5" style={{ borderColor: 'var(--line)', background: 'var(--card)' }}>
+            <button ref={readerClose} type="button" onClick={closeReader} aria-label="إغلاق القراءة" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border text-lg" style={{ borderColor: 'var(--line)' }}>✕</button>
+            <p className="min-w-0 flex-1 truncate font-display text-base font-bold sm:text-lg" style={{ color: 'var(--accent)' }}>{reading.title}</p>
+            <a href={reading.open} target="_blank" rel="noopener noreferrer" className="btn-ghost shrink-0 px-3 py-1.5 text-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+              <span className="hidden sm:inline">تحميل</span>
+            </a>
+          </div>
+          <div className="relative flex-1">
+            {!frameReady && (
+              <p className="absolute inset-0 grid place-items-center text-sm muted" aria-live="polite">جارٍ فتح الكتاب…</p>
+            )}
+            <iframe src={reading.src} title={reading.title} allow="fullscreen" className="absolute inset-0 h-full w-full border-0"
+              style={{ opacity: frameReady ? 1 : 0, transition: 'opacity .3s' }} onLoad={() => setFrameReady(true)} />
+          </div>
         </motion.div>
       )}
     </AnimatePresence>,

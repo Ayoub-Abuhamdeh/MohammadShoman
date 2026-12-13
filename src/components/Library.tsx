@@ -7,6 +7,9 @@ import BookCover from './BookCover';
 import BookModal from './BookModal';
 import BookOpener, { type OpenFrom } from './BookOpener';
 import { closeBook, pushBook, replaceBook, useBookRoute } from '../lib/bookLink';
+import { STATUS_TEXT, useReadingList } from '../lib/readingList';
+import PrintList, { usePrintList } from './PrintList';
+import TextSearch from './TextSearch';
 
 function TiltCard({ children, onOpen, label }: { children: React.ReactNode; onOpen: (rect: DOMRect) => void; label: string }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -28,8 +31,8 @@ function TiltCard({ children, onOpen, label }: { children: React.ReactNode; onOp
   );
 }
 
-/** Phones show the list 10 at a time. */
-const PAGE = 10;
+/** The list shows 10 at a time on phones and 40 at a time on bigger screens. */
+const PAGE_PHONE = 10, PAGE_WIDE = 40;
 const MOBILE = '(max-width: 767px)';
 function useIsMobile() {
   const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(MOBILE).matches);
@@ -44,6 +47,8 @@ function useIsMobile() {
 
 export default function Library({ filter, setFilter }: { filter: CategoryId | 'all'; setFilter: (f: CategoryId | 'all') => void }) {
   const [q, setQ] = useState('');
+  const { printing, print } = usePrintList();
+  const [inside, setInside] = useState(false); // search inside the books' text instead of the titles
   const reduce = useReducedMotion();
   const [opening, setOpening] = useState<(OpenFrom & { book: LibraryTitle }) | null>(null);
   const [modal, setModal] = useState<LibraryTitle | null>(null);
@@ -64,20 +69,24 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
     setOpening(null); setHandoff(false); setModal(t);
   });
   const nq = normalizeArabic(q);
+  const saved = useReadingList();
+  const savedCount = libraryTitles.filter((t) => saved[t.slug]).length;
+  const [mine, setMine] = useState(false); // «قائمتي»: only the books this visitor marked
   const list = useMemo(
-    () => libraryTitles.filter((t) => (filter === 'all' || t.category === filter) && (!nq || normalizeArabic(t.title).includes(nq))),
-    [filter, nq],
+    () => libraryTitles.filter((t) => (filter === 'all' || t.category === filter) && (!nq || normalizeArabic(t.title).includes(nq)) && (!mine || !!saved[t.slug])),
+    [filter, nq, mine, saved],
   );
   const mobile = useIsMobile();
-  const [shown, setShown] = useState(PAGE);
-  useEffect(() => setShown(PAGE), [filter, nq]); // a new search or category starts again from the first 10
-  const visible = mobile ? list.slice(0, shown) : list;
+  const page = mobile ? PAGE_PHONE : PAGE_WIDE;
+  const [shown, setShown] = useState(page);
+  useEffect(() => setShown(page), [filter, nq, page, mine]); // a new search or category starts again from the first page
+  const visible = list.slice(0, shown);
   const left = list.length - visible.length;
 
   return (
     <section id="library" aria-labelledby="library-title" className="section pt-0">
       <h3 id="library-title" className="mb-2 font-display text-2xl font-bold gold">المكتبة الكاملة</h3>
-      <p className="mb-6 muted">{libraryTitles.length} إدراجاً على مكتبة نور. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
+      <p className="mb-6 muted">{libraryTitles.length} كتاباً من كتب الشيخ. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
 
       <div className="card mb-8 p-4 md:p-5">
         {/* row 1: search + result count */}
@@ -85,28 +94,55 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
           <label className="relative block flex-1">
             <span className="sr-only">ابحث في العناوين</span>
             <svg className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث في العناوين…"
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={inside ? 'ابحث عن كلمة أو عبارة داخل الكتب…' : 'ابحث في العناوين…'}
               className="w-full rounded-full border py-2.5 pe-5 ps-11 outline-none focus:border-[var(--gold)]"
               style={{ background: 'var(--bg)', borderColor: 'var(--line)' }} />
           </label>
-          <p className="shrink-0 text-sm muted sm:w-28 sm:text-end" aria-live="polite">{list.length} نتيجة</p>
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
+            <div className="flex gap-1 rounded-full border p-1" style={{ borderColor: 'var(--line)' }} role="group" aria-label="مكان البحث">
+              <button type="button" className="chip border-0 px-3 py-1 text-sm" aria-pressed={!inside} onClick={() => setInside(false)}>في العناوين</button>
+              <button type="button" className="chip border-0 px-3 py-1 text-sm" aria-pressed={inside} onClick={() => setInside(true)}>داخل الكتب</button>
+            </div>
+            <button type="button" className="chip inline-flex items-center gap-1.5" aria-pressed={mine} onClick={() => setMine((m) => !m)}
+              title="الكتب التي علّمتها، محفوظة في متصفحك فقط">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill={mine ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+              قائمتي ({savedCount})
+            </button>
+            {!inside && <p className="text-sm muted sm:w-20 sm:text-end" aria-live="polite">{list.length} نتيجة</p>}
+          </div>
         </div>
         {/* row 2: categories */}
-        <div className="mt-4 flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--line)' }} role="group" aria-label="تصفية حسب التصنيف">
+        {!inside && <div className="mt-4 flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--line)' }} role="group" aria-label="تصفية حسب التصنيف">
           <button className="chip" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>الكل</button>
           {categories.map((c) => (
             <button key={c.id} className="chip" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>{c.label}</button>
           ))}
+        </div>}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs muted">* التصنيف مبني على العنوان فقط، وليس من المصدر.</p>
+          <button type="button" onClick={print} className="btn-ghost px-4 py-1.5 text-sm" title="قائمة بكل الكتب مرتبة بالموضوع، للطباعة أو الحفظ PDF">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z" /></svg>
+            طباعة القائمة / حفظ PDF
+          </button>
         </div>
-        <p className="mt-3 text-xs muted">* التصنيف مبني على العنوان فقط، وليس من المصدر.</p>
       </div>
+      {inside ? <TextSearch q={q} onOpen={(t) => { setModal(t); pushBook(t.slug); }} /> : <>
       <motion.ul layout className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <AnimatePresence mode="popLayout">
           {visible.map((t) => {
             const c = categoryById(t.category);
             return (
-              <motion.li layout key={`${t.noorPage}-${t.title}`} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.25 }}>
-                <TiltCard onOpen={(r) => open(t, r)} label={`افتح كتاب ${t.title}`}>
+              <motion.li layout key={t.slug} className="relative" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.25 }}>
+                {saved[t.slug] && (
+                  <span className="pointer-events-none absolute start-1.5 top-1.5 z-10 grid h-7 w-7 place-items-center rounded-full shadow-md"
+                    style={{ background: 'var(--gold)', color: '#1B1B1B' }} title={STATUS_TEXT[saved[t.slug]]}>
+                    <span className="sr-only">{STATUS_TEXT[saved[t.slug]]}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill={saved[t.slug] === 'later' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                      {saved[t.slug] === 'later' ? <path d="M6 3h12v18l-6-4-6 4z" /> : <path d="M5 13l4 4L19 7" />}
+                    </svg>
+                  </span>
+                )}
+                <TiltCard onOpen={(r) => open(t, r)} label={`افتح كتاب ${t.title}${saved[t.slug] ? ` (${STATUS_TEXT[saved[t.slug]]})` : ''}`}>
                   <BookCover title={t.title} color={c.color} image={t.cover} size="sm" />
                   <span className="mt-2 flex items-center justify-between gap-2 text-[11px] muted">
                     <span className="truncate">{c.label}</span>
@@ -120,16 +156,24 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
       </motion.ul>
       {left > 0 && (
         <div className="mt-8 flex flex-col items-center gap-2">
-          <button type="button" className="btn-ghost" onClick={() => setShown((n) => n + PAGE)}>
+          <button type="button" className="btn-ghost" onClick={() => setShown((n) => n + page)}>
             عرض المزيد
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
           <p className="text-xs muted" aria-live="polite">معروض {visible.length} من {list.length}</p>
         </div>
       )}
-      {list.length === 0 && <p className="py-10 text-center muted">لا توجد نتائج.</p>}
+      {list.length === 0 && (
+        <p className="py-10 text-center leading-8 muted">
+          {mine && !savedCount
+            ? 'قائمتك فارغة. افتح أي كتاب واضغط «أقرؤه لاحقاً» أو «قرأته»، وتُحفظ في متصفحك فقط.'
+            : 'لا توجد نتائج.'}
+        </p>
+      )}
+      </>}
+      {printing && <PrintList />}
       {opening && <BookOpener from={opening} onOpened={opened} onDone={landed} />}
-      <BookModal book={modal} onClose={close} handoff={handoff} items={list} onNavigate={(b) => { setModal(b as LibraryTitle); replaceBook((b as LibraryTitle).slug); }} />
+      <BookModal book={modal} onClose={close} handoff={handoff} items={inside ? undefined : list} onNavigate={(b) => { setModal(b as LibraryTitle); replaceBook((b as LibraryTitle).slug); }} />
     </section>
   );
 }

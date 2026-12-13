@@ -31,6 +31,7 @@ export const sources: Source[] = [
   { id: 'S13', name: 'مكتبة نور: مختصر معاتبة النفس', url: 'https://www.noor-book.com/en/ebook-مختصر-معاتبة-النفس-pdf' },
   { id: 'S14', name: 'مكتبة نور: دعوة الأنام إلى دار السلام', url: 'https://www.noor-book.com/en/ebook-دعوة-الأنام-إلى-دار-السلام-pdf' },
   { id: 'S15', name: 'مكتبة نور: مختصر الأذكار المضاعفة', url: 'https://www.noor-book.com/en/ebook-مختصر-الأذكار-المضاعفة-pdf' },
+  // run by the Sheikh's family: the books as PDF files, with covers
 ];
 
 export const sourceById = (id: string): Source | undefined => sources.find((s) => s.id === id);

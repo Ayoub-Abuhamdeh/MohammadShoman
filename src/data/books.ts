@@ -2,6 +2,8 @@
 import { sourceById } from './sources';
 import { NOOR_EBOOK, noorSlugs } from './noorLinks';
 import { coverFile } from './noorCovers';
+import { SUNAN_DRIVE_ID, driveExtras, driveFile, driveIds, driveOnly } from './drive';
+import { bookInfo } from './bookInfo';
 
 export type CategoryId = 'zuhd' | 'akhira' | 'quran' | 'asma' | 'ibadat' | 'hadith' | 'family' | 'turath';
 
@@ -38,9 +40,15 @@ export interface FeaturedBook {
   downloadUrl: string;
   sourceIds: string[];
   color: string;
-  /** Optional real cover scan (e.g. 'covers/firar.jpg' in /public). None exist in the verified sources yet. */
+  /** Real cover image in /public (from the library list, or the family's Drive). */
   coverImage?: string;
+  /** The book as a PDF in the family's Drive (filled in from the library list below). */
+  driveUrl?: string;
+  extras?: BookLink[];
 }
+
+/** An extra file of a book: a short version, or a chapter on its own. */
+export interface BookLink { label: string; url: string }
 
 const url = (id: string) => sourceById(id)!.url;
 
@@ -103,14 +111,24 @@ export const featuredBooks: FeaturedBook[] = [
 
 export interface LibraryTitle {
   title: string;
-  noorPage: 1 | 2 | 3;
+  /** Noor author-list page the title is on; none for books only in the family's Drive. */
+  noorPage?: 1 | 2 | 3;
   /** The book's own page on noor-book.com (not the author page). */
-  noorUrl: string;
-  /** The book's Noor slug; also its key in shareable links (#book=<slug>). */
+  noorUrl?: string;
+  /** The book as a PDF in the family's Drive. */
+  driveUrl?: string;
+  extras?: BookLink[];
+  /** Key in shareable links (#book=<slug>): the Noor slug, or the title for Drive-only books. */
   slug: string;
-  /** Real cover image (local copy of the Noor cover). */
-  cover: string;
+  /** Real cover image (local copy); none -> drawn cover. */
+  cover?: string;
   category: CategoryId;
+  /** From the book's PDF on Drive (bookInfo.ts): page count, and edition / publisher from its copyright page. */
+  pages?: number;
+  edition?: string;
+  publisher?: string;
+  /** Where the title is listed (Noor page S1-S3). None for books that are only in the family's files. */
+  sourceId?: string;
 }
 
 // NOTE: categories below are INFERRED FROM THE TITLES ONLY (02-website-sections.md §3b);
@@ -223,13 +241,38 @@ const page3: Row[] = [
 const toTitles = (rows: Row[], noorPage: 1 | 2 | 3): LibraryTitle[] => {
   const slugs = noorSlugs[noorPage];
   if (slugs.length !== rows.length) console.warn(`noorLinks page ${noorPage}: ${slugs.length} slugs for ${rows.length} titles`);
-  return rows.map(([title, category], i) => ({ title, noorPage, category, noorUrl: NOOR_EBOOK + slugs[i], slug: slugs[i], cover: coverFile(noorPage, i) }));
+  return rows.map(([title, category], i) => ({
+    title, noorPage, category, noorUrl: NOOR_EBOOK + slugs[i], slug: slugs[i], cover: coverFile(noorPage, i), sourceId: `S${noorPage}`,
+    driveUrl: driveIds[title] ? driveFile(driveIds[title]) : undefined,
+    extras: driveExtras[title]?.map((x) => ({ label: x.label, url: driveFile(x.id) })),
+  }));
 };
 
-export const libraryTitles: LibraryTitle[] = [...toTitles(page1, 1), ...toTitles(page2, 2), ...toTitles(page3, 3)];
+// books in the family's files that are not on Noor
+const fromDrive: LibraryTitle[] = driveOnly.map((d) => ({
+  title: d.title, category: d.category, cover: d.cover, slug: d.title.replace(/[()]/g, '').trim().replace(/\s+/g, '-'),
+  driveUrl: driveFile(d.id),
+  extras: d.shorts.length ? d.shorts.map((s) => ({ label: s.label, url: driveFile(s.id) })) : undefined,
+}));
 
-// Featured books take the real cover of the same title in the library, when it is there.
-for (const b of featuredBooks) b.coverImage ??= libraryTitles.find((t) => t.title === b.title || t.noorUrl === b.downloadUrl)?.cover;
+// on the shelf but not on Noor: listed too so the full list (and «قائمتي») has every book; the popup shows the shelf details
+const sunanTitle: LibraryTitle = {
+  title: 'أحاديث السنن الأربعة الموضوعة بحكم العلامة محمد ناصر الدين الألباني', category: 'hadith', cover: 'covers/sunan.jpg',
+  slug: 'أحاديث-السنن-الأربعة-الموضوعة', driveUrl: driveFile(SUNAN_DRIVE_ID), sourceId: 'S4',
+};
+
+export const libraryTitles: LibraryTitle[] = [...toTitles(page1, 1), ...toTitles(page2, 2), ...toTitles(page3, 3), sunanTitle, ...fromDrive]
+  .map((t) => ({ ...t, ...bookInfo[t.title] }));
+
+// Featured books take the real cover and Drive file of the same title in the library, when it is there.
+for (const b of featuredBooks) {
+  const t = libraryTitles.find((x) => x.title === b.title || x.noorUrl === b.downloadUrl);
+  b.coverImage ??= t?.cover;
+  b.driveUrl ??= t?.driveUrl;
+  b.extras ??= t?.extras;
+}
+const sunan = featuredBooks.find((b) => b.id === 'sunan');
+if (sunan) { sunan.coverImage = 'covers/sunan.jpg'; sunan.driveUrl = driveFile(SUNAN_DRIVE_ID); }
 
 export const countsByCategory = (): Record<CategoryId, number> => {
   const out = Object.fromEntries(categories.map((c) => [c.id, 0])) as Record<CategoryId, number>;

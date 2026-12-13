@@ -146,3 +146,22 @@ h1, h2, h3, .font-display { font-family: 'Reem Kufi', KufiFallback, sans-serif; 
 
 .tip-pop { animation: tipIn .15s ease-out; }
 @keyframes tipIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* «طباعة القائمة»: only the book list is printed (components/PrintList.tsx) */
+#print-list { display: none; }
+@media print {
+  html.printing-list body > *:not(#print-list) { display: none !important; }
+  html.printing-list, html.printing-list body { background: #fff !important; color: #111 !important; overflow: visible !important; height: auto !important; }
+  html.printing-list #print-list { display: block; font-family: 'Noto Naskh Arabic', serif; font-size: 10.5pt; line-height: 1.55; color: #111; }
+  @page { size: A4; margin: 14mm 13mm; }
+  #print-list .pl-head { text-align: center; border-bottom: 2px solid #C9A24A; padding-bottom: 6pt; margin-bottom: 10pt; }
+  #print-list h1 { font-family: 'Aref Ruqaa', serif; font-size: 22pt; color: #1F3A2E; margin: 0; }
+  #print-list .pl-head p { margin: 2pt 0 0; font-size: 9.5pt; color: #555; }
+  #print-list .pl-cat { break-inside: auto; margin-top: 8pt; }
+  #print-list h2 { font-family: 'Reem Kufi', sans-serif; font-size: 13pt; color: #1F3A2E; border-bottom: 1px solid #ddd; padding-bottom: 2pt; margin: 0 0 4pt; break-after: avoid; }
+  #print-list h2 span { font-size: 10pt; color: #7A5C14; }
+  #print-list ol { columns: 2; column-gap: 18pt; margin: 0; padding-inline-start: 22pt; }
+  #print-list li { break-inside: avoid; margin-bottom: 1.5pt; }
+  #print-list .pl-pages { color: #777; font-size: 9pt; }
+  #print-list .pl-foot { margin-top: 12pt; padding-top: 5pt; border-top: 1px solid #ddd; text-align: center; font-size: 9.5pt; color: #555; direction: ltr; unicode-bidi: plaintext; }
+}

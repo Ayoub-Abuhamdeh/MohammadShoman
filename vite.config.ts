@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readdirSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { featuredBooks, libraryTitles } from './src/data/books';
@@ -30,10 +32,10 @@ function seo(): Plugin {
         '@type': 'Book',
         name: t.title,
         url: SITE + '#book=' + encodeURIComponent(t.slug),
-        image: SITE + t.cover,
+        ...(t.cover ? { image: SITE + t.cover } : {}),
         inLanguage: 'ar',
         author: { '@id': SITE + '#person' },
-        sameAs: t.noorUrl,
+        sameAs: [t.noorUrl, t.driveUrl].filter(Boolean),
         ...(f?.publisher ? { publisher: { '@type': 'Organization', name: f.publisher } } : {}),
         ...(f?.summary ? { description: f.summary } : {}),
       },
@@ -62,10 +64,88 @@ function seo(): Plugin {
   };
 }
 
+/**
+ * Offline copy for the installed app: writes sw.js next to index.html.
+ * - The page itself: from the network when online, the saved copy when offline.
+ * - App files (hashed, never change): saved at install. Covers: saved in the background after that.
+ * - Fonts: saved the first time they load. Drive / Noor and other sites are never touched.
+ * A new build has a new version name, so the old saved files are dropped once no old tab is open.
+ */
+function offline(): Plugin {
+  return {
+    name: 'offline',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const files = Object.keys(bundle).filter((n) => !n.endsWith('.map') && n !== 'sitemap.xml' && n !== 'index.html');
+      const shell = ['./', ...files, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+      const covers = readdirSync('public/covers').sort().map((n) => 'covers/' + n);
+      const version = 'shoman-' + createHash('sha1').update(JSON.stringify([shell, covers])).digest('hex').slice(0, 10);
+      const sw = `// written by vite.config.ts (offline plugin). Do not edit.
+const V = ${JSON.stringify(version)};
+const SHELL = ${JSON.stringify(shell)};
+const COVERS = ${JSON.stringify(covers)};
+const FONTS = 'shoman-fonts';
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('shoman-') && k !== V && k !== FONTS).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+  // covers: in the background, one by one, skipping ones already saved
+  caches.open(V).then(async (c) => {
+    for (const u of COVERS) { try { if (!(await c.match(u))) await c.add(u); } catch (_) { /* try again next time */ } }
+  });
+});
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  if (req.mode === 'navigate' && url.origin === location.origin) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(V).then((c) => c.put('./', copy)); } return res; })
+        .catch(() => caches.match('./', { cacheName: V, ignoreVary: true })),
+    );
+    return;
+  }
+
+  if (url.origin === location.origin) {
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
+        if (res.ok && url.pathname.includes('/covers/')) { const copy = res.clone(); caches.open(V).then((c) => c.put(req, copy)); }
+        return res;
+      })),
+    );
+    return;
+  }
+
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(
+      caches.open(FONTS).then(async (c) => {
+        const hit = await c.match(req, { ignoreVary: true });
+        const net = fetch(req).then((res) => { if (res.ok || res.type === 'opaque') c.put(req, res.clone()); return res; }).catch(() => hit);
+        return hit || net;
+      }),
+    );
+  }
+});
+`;
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: sw });
+    },
+  };
+}
+
 // base './' so the build works on GitHub Pages sub-paths as well as Netlify / Vercel.
 export default defineConfig({
   base: './',
-  plugins: [react(), seo()],
+  plugins: [react(), seo(), offline()],
   build: {
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
