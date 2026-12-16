@@ -5,3 +5,7 @@ dist
 
 # planning notes (kept local)
 0*-*.md
+
+# Claude scratch
+.claude/handoff.md
+.claude/settings.local.json
