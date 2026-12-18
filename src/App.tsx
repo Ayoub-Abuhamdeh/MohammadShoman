@@ -6,6 +6,7 @@ import WelcomeQuote from './components/WelcomeQuote';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Timeline from './components/Timeline';
+import Style from './components/Style';
 import Bookshelf from './components/Bookshelf';
 import Library from './components/Library';
 import StartPaths from './components/StartPaths';
@@ -45,6 +46,8 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero />
+        <Divider />
+        <Style />
         <Divider />
         <Timeline />
         <DailyQuote />
