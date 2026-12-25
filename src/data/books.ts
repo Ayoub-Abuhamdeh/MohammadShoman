@@ -1,7 +1,8 @@
 // Featured books: 01-verified-content.md §6. Full title list: §8.
 import { sourceById } from './sources';
 import { NOOR_EBOOK, noorSlugs } from './noorLinks';
-import { coverFile } from './noorCovers';
+import { NOOR_COVER, coverFile } from './noorCovers';
+import { noorNew } from './noorNew';
 import { SUNAN_DRIVE_ID, driveExtras, driveFile, driveIds, driveOnly } from './drive';
 import { bookInfo } from './bookInfo';
 import { hdCovers } from './hdCovers';
@@ -249,11 +250,17 @@ const toTitles = (rows: Row[], noorPage: 1 | 2 | 3): LibraryTitle[] => {
   }));
 };
 
-// books in the family's files that are not on Noor
+// books added from the family's files; some were put on Noor later. The slug stays title-based so shared links keep working
 const fromDrive: LibraryTitle[] = driveOnly.map((d) => ({
   title: d.title, category: d.category, cover: d.cover, slug: d.title.replace(/[()]/g, '').trim().replace(/\s+/g, '-'),
   driveUrl: driveFile(d.id),
+  ...(d.noor ? { noorUrl: NOOR_EBOOK + d.noor, sourceId: 'S1' } : {}),
   extras: d.shorts.length ? d.shorts.map((s) => ({ label: s.label, url: driveFile(s.id) })) : undefined,
+}));
+
+const fromNoorNew: LibraryTitle[] = noorNew.map((n) => ({
+  title: n.title, category: n.category, noorUrl: NOOR_EBOOK + n.slug, slug: n.slug,
+  cover: `${NOOR_COVER}covers_cache_jpg/${n.cover}.jpg.jpg`, pages: n.pages, sourceId: 'S1',
 }));
 
 // on the shelf but not on Noor: listed too so the full list (and «قائمتي») has every book; the popup shows the shelf details
@@ -262,7 +269,7 @@ const sunanTitle: LibraryTitle = {
   slug: 'أحاديث-السنن-الأربعة-الموضوعة', driveUrl: driveFile(SUNAN_DRIVE_ID), sourceId: 'S4',
 };
 
-export const libraryTitles: LibraryTitle[] = [...toTitles(page1, 1), ...toTitles(page2, 2), ...toTitles(page3, 3), sunanTitle, ...fromDrive]
+export const libraryTitles: LibraryTitle[] = [...fromNoorNew, ...toTitles(page1, 1), ...toTitles(page2, 2), ...toTitles(page3, 3), sunanTitle, ...fromDrive]
   .map((t) => ({ ...t, ...bookInfo[t.title], cover: hdCovers[t.title] ?? t.cover }));
 
 // Featured books take the real cover and Drive file of the same title in the library, when it is there.

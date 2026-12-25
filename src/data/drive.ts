@@ -103,25 +103,25 @@ export const driveExtras: Record<string, { label: string; id: string }[]> = {
 
 export const SUNAN_DRIVE_ID = '1QjbAfntG2L4_BfNY7CJ3H8RLhs1CmNwb';
 
-/** Books in the Drive that are not on Noor. Category inferred from the title only. No cover image in the Drive -> drawn cover. */
-export const driveOnly: { title: string; category: CategoryId; id: string; cover?: string; shorts: { label: string; id: string }[] }[] = [
-  { title: 'أفراح الروح', category: 'zuhd', id: '1-gs7I1NzXUca6tskBb6RQYSFHhBEKG2P', cover: 'covers/d-01.jpg', shorts: [{ label: 'مختصر أفراح الروح', id: '1ZAYFjQ4QJwEPY382TnsXciJU5sG1IvOy' }] },
-  { title: 'استجيبوا لربكم', category: 'quran', id: '1VcFbve8DOMgVckea9ztz1FVNbjhKkCWu', cover: 'covers/d-02.jpg', shorts: [] },
-  { title: 'الإنذار', category: 'akhira', id: '1ZBNfvySwxt6QpJ0Y2A-ZhcXCrQnA8esw', cover: 'covers/d-03.jpg', shorts: [] },
+/** Books added from the Drive. `noor` = Noor slug, for those the Sheikh later put on Noor (read 25 Dec 2026). Category inferred from the title only. No cover image in the Drive -> drawn cover. */
+export const driveOnly: { title: string; category: CategoryId; id: string; noor?: string; cover?: string; shorts: { label: string; id: string }[] }[] = [
+  { title: 'أفراح الروح', category: 'zuhd', id: '1-gs7I1NzXUca6tskBb6RQYSFHhBEKG2P', noor: 'أفراح-الروح-pdf', cover: 'covers/d-01.jpg', shorts: [{ label: 'مختصر أفراح الروح', id: '1ZAYFjQ4QJwEPY382TnsXciJU5sG1IvOy' }] },
+  { title: 'استجيبوا لربكم', category: 'quran', id: '1VcFbve8DOMgVckea9ztz1FVNbjhKkCWu', noor: 'استجيبوا-لربكم-pdf', cover: 'covers/d-02.jpg', shorts: [] },
+  { title: 'الإنذار', category: 'akhira', id: '1ZBNfvySwxt6QpJ0Y2A-ZhcXCrQnA8esw', noor: 'الإنذار-pdf', cover: 'covers/d-03.jpg', shorts: [] },
   { title: 'تتجافى', category: 'ibadat', id: '1xrEmflU2o_7fRckv1TSvDZXggpvusoRg', cover: 'covers/d-04.webp', shorts: [] },
   { title: 'النوادر الذهبية', category: 'zuhd', id: '1NwoHUxmcbhC9UroQE1DZ76WOoUGJZhAT', cover: 'covers/d-05.jpg', shorts: [] },
-  { title: 'فقه الحركة والسير', category: 'zuhd', id: '1aFrmqg1_9P28AQSMNffOQ_PGQuRDans5', cover: 'covers/d-06.jpg', shorts: [] },
+  { title: 'فقه الحركة والسير', category: 'zuhd', id: '1aFrmqg1_9P28AQSMNffOQ_PGQuRDans5', noor: 'فقه-الحركة-والسير-في-طلب-الدنيا-والآخرة-pdf', cover: 'covers/d-06.jpg', shorts: [] },
   { title: 'نصيحة موجهة إلى طلبة العلم والخطباء والوعاظ وغيرهم', category: 'family', id: '1eekrc5wW_bNuZccnV5jsbCNCU0JAFbA2', shorts: [] },
-  { title: 'المجاز عند شيخ الإسلام', category: 'turath', id: '1uwO8WQhRDw-3tJ8aWqvCMLuCouYpcuZv', cover: 'covers/d-09.jpg', shorts: [] },
-  { title: 'طاغوت المجاز', category: 'turath', id: '1-kuszmPJvvX9onRsqWa2wOGnOB1h5s2Z', cover: 'covers/d-10.jpg', shorts: [] },
-  { title: 'شرح اسمي الله الرحمن الرحيم', category: 'asma', id: '12KAXY1OxjUK6B-D97VmSAcVosn5eFQN1', cover: 'covers/d-11.jpg', shorts: [] },
-  { title: 'تأملات في ورود ودلالات اسم الرحمن في سورة مريم', category: 'asma', id: '11gHyAKAE5mLFcCatP5sSbdvg-e7Y88Wv', cover: 'covers/d-12.jpg', shorts: [] },
-  { title: 'شرح اسم الله العزيز', category: 'asma', id: '1yaV-JrtX1mSi5p2yjnGN4XzuUYfEsaIl', cover: 'covers/d-13.jpg', shorts: [] },
-  { title: 'شرح اسم الله الجبار', category: 'asma', id: '1mmT4Ayt160o40VCTBZLkkJO895qnr6lU', cover: 'covers/d-14.jpg', shorts: [] },
-  { title: 'شرح اسم الله المتكبر', category: 'asma', id: '1dSMJrXD7ghxYc975TctFBUtvP_xcYSKJ', cover: 'covers/d-15.jpg', shorts: [] },
-  { title: 'شرح اسم الله الصمد', category: 'asma', id: '1aRHF8znCVphzgYY7l9Ckr1bnRColbmhD', cover: 'covers/d-16.jpg', shorts: [] },
+  { title: 'المجاز عند شيخ الإسلام', category: 'turath', id: '1uwO8WQhRDw-3tJ8aWqvCMLuCouYpcuZv', noor: 'المجاز-عند-شيخ-الإسلام-pdf', cover: 'covers/d-09.jpg', shorts: [] },
+  { title: 'طاغوت المجاز', category: 'turath', id: '1-kuszmPJvvX9onRsqWa2wOGnOB1h5s2Z', noor: 'تقريب-كسر-طاغوت-المجاز-pdf', cover: 'covers/d-10.jpg', shorts: [] },
+  { title: 'شرح اسمي الله الرحمن الرحيم', category: 'asma', id: '12KAXY1OxjUK6B-D97VmSAcVosn5eFQN1', noor: 'شرح-اسمي-الله-الرحمن-الرحيم-pdf', cover: 'covers/d-11.jpg', shorts: [] },
+  { title: 'تأملات في ورود ودلالات اسم الرحمن في سورة مريم', category: 'asma', id: '11gHyAKAE5mLFcCatP5sSbdvg-e7Y88Wv', noor: 'تأملات-في-ورود-ودلالات-اسم-الرحمن-في-سورة-مريم-pdf', cover: 'covers/d-12.jpg', shorts: [] },
+  { title: 'شرح اسم الله العزيز', category: 'asma', id: '1yaV-JrtX1mSi5p2yjnGN4XzuUYfEsaIl', noor: 'شرح-اسم-الله-العزيز-pdf', cover: 'covers/d-13.jpg', shorts: [] },
+  { title: 'شرح اسم الله الجبار', category: 'asma', id: '1mmT4Ayt160o40VCTBZLkkJO895qnr6lU', noor: 'شرح-اسم-الله-الجبار-pdf', cover: 'covers/d-14.jpg', shorts: [] },
+  { title: 'شرح اسم الله المتكبر', category: 'asma', id: '1dSMJrXD7ghxYc975TctFBUtvP_xcYSKJ', noor: 'شرح-اسم-الله-المتكبر-pdf', cover: 'covers/d-15.jpg', shorts: [] },
+  { title: 'شرح اسم الله الصمد', category: 'asma', id: '1aRHF8znCVphzgYY7l9Ckr1bnRColbmhD', noor: 'شرح-اسم-الله-الصمد-pdf', cover: 'covers/d-16.jpg', shorts: [] },
   { title: 'شرح اسم الله المجيد', category: 'asma', id: '11g-wO7yCtXi77maLkCjl_YYKiI5tHakS', cover: 'covers/d-17.jpg', shorts: [] },
-  { title: 'شرح اسم الله الودود', category: 'asma', id: '1Ms_NMR7SAymbQGXXjYna1ixjIOaNOQPw', cover: 'covers/d-18.jpg', shorts: [] },
+  { title: 'شرح اسم الله الودود', category: 'asma', id: '1Ms_NMR7SAymbQGXXjYna1ixjIOaNOQPw', noor: 'شرح-اسم-الله-الودود-pdf', cover: 'covers/d-18.jpg', shorts: [] },
   { title: 'أذكار الصباح (الأصل التام)', category: 'ibadat', id: '1QSCBxXeMmYf5BIhAmk69F9whR8mGtNJ0', shorts: [{ label: 'مختصر أذكار الصباح (9 صفحات)', id: '1hz7zoGT-C-7KbCVZxtp3VPqCKsh1SgbI' }] },
   { title: 'أذكار الصباح والمساء للعوام', category: 'ibadat', id: '1aqfe6YrAmnBQuk7iId7pxgKiBE_Fl0mh', shorts: [] },
   { title: 'أذكار النوم (الأصل)', category: 'ibadat', id: '1K1pjz1F3_pGikPZW4RsgpqnAjt9vMApW', shorts: [{ label: 'مختصر أذكار النوم (10 صفحات)', id: '1-i_ZuRXWL8EWUlWTVoqHvsxTwP8Vye1S' }, { label: 'مختصر أذكار النوم (4 صفحات)', id: '1fw6x9I_22s1RAfDsHjt4bMg2gpo4Y5BU' }] },

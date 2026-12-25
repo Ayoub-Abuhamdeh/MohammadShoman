@@ -8,7 +8,7 @@
 
 - **رحلة العمر:** محطات موثّقة من سيرته، من الميلاد سنة 1958 إلى أول كتاب سنة 1988، ثم ما بعدها، تُعرض على خط زمني متحرك.
 - **كتب مختارة:** رف كتب تفاعلي بأغلفتها الحقيقية؛ اضغط على أي كتاب لترى نبذته وناشره ورابط تحميله.
-- **المكتبة الكاملة:** 97 عنواناً من كتبه على مكتبة نور، مع بحث سريع وتصنيف حسب المجال، وكل كتاب يفتح صفحته مباشرة للقراءة والتحميل.
+- **المكتبة الكاملة:** 117 عنواناً من كتبه على مكتبة نور، مع بحث سريع وتصنيف حسب المجال، وكل كتاب يفتح صفحته مباشرة للقراءة والتحميل.
 - **مجالات التأليف:** نظرة سريعة على الموضوعات التي كتب فيها.
 - **الشيوخ والتلاميذ:** من تعلّم منهم، ومنهم الشيخ عبد الله عزام والشيخ محمد ناصر الدين الألباني.
 - **المطبوع والمخطوط:** قائمة كتبه المطبوعة وما كان تحت الطبع وما بقي مخطوطاً حتى سنة 2005.
@@ -30,7 +30,7 @@ The site brings his life and works together on one page, with a design inspired 
 
 - **Life journey:** documented milestones, from his birth in 1958 to his first book in 1988 and beyond, on an animated timeline.
 - **Featured books:** an interactive bookshelf with the real covers. Click a book to see its summary, publisher and download link.
-- **Full library:** all 97 of his titles on Noor Library, with quick search and topic filters. Each book opens its own page to read or download.
+- **Full library:** all 117 of his titles on Noor Library, with quick search and topic filters. Each book opens its own page to read or download.
 - **Writing fields:** an overview of the subjects he wrote about.
 - **Teachers and students:** the scholars he learned from, including Sheikh Abdullah Azzam and Sheikh Muhammad Nasir al-Din al-Albani.
 - **Printed and manuscripts:** his printed books, those in press, and those still in manuscript as of 2005.
