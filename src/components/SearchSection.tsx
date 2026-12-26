@@ -34,15 +34,27 @@ export default function SearchSection() {
   const input = useRef<HTMLInputElement>(null);
   const timers = useRef<number[]>([]);
 
-  const toTop = (immediate = false) => {
+  const toTop = () => {
     const box = boxRef.current;
-    if (box) scrollToTarget(Math.max(0, box.getBoundingClientRect().top + window.scrollY - HEADER), immediate);
+    if (box) scrollToTarget(Math.max(0, box.getBoundingClientRect().top + window.scrollY - HEADER));
+  };
+  /**
+   * The browser itself scrolls the box to just above the keyboard (when the keyboard finishes opening, and again on typing),
+   * which hides the results. Bring the box back to the top of the part of the screen that is really visible.
+   */
+  const settle = () => {
+    const box = boxRef.current;
+    if (!box || document.activeElement !== input.current || !window.matchMedia('(pointer: coarse)').matches) return;
+    const d = box.getBoundingClientRect().top - (window.visualViewport?.offsetTop ?? 0) - HEADER;
+    if (Math.abs(d) > 6) scrollToTarget(Math.max(0, window.scrollY + d), true);
+  };
+  const settleSoon = (...delays: number[]) => {
+    timers.current.forEach(clearTimeout);
+    timers.current = delays.map((ms) => window.setTimeout(settle, ms));
   };
   const onFocus = () => {
     if (!window.matchMedia('(pointer: coarse)').matches) return;
-    // now, and again once the keyboard is up (the browser moves the page by itself in between)
-    timers.current.forEach(clearTimeout);
-    timers.current = [60, 450].map((ms) => window.setTimeout(() => toTop(ms > 60), ms));
+    settleSoon(60, 350, 700, 1100); // keyboards open at different speeds
   };
   useEffect(() => {
     // the header's search icon. Focus must happen inside the tap itself, or iPhones do not open the keyboard
@@ -50,6 +62,16 @@ export default function SearchSection() {
     window.addEventListener(OPEN_SEARCH, on);
     return () => { window.removeEventListener(OPEN_SEARCH, on); timers.current.forEach(clearTimeout); };
   }, []);
+
+  // the keyboard opened or changed height
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const on = () => { if (document.activeElement === input.current) settleSoon(80, 350); };
+    vv?.addEventListener('resize', on);
+    return () => vv?.removeEventListener('resize', on);
+  }, []);
+  // every new set of results
+  useEffect(() => { if (q) settleSoon(0, 150, 400); }, [q]);
 
   // results push the page down: the pinned timeline below must measure its place again
   useEffect(() => {

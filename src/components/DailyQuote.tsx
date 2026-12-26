@@ -24,12 +24,12 @@ export default function DailyQuote() {
   const open = (e: React.MouseEvent<HTMLButtonElement>) => openBookFrom(q.book.slug, e.currentTarget);
 
   return (
-    <section aria-labelledby="quote-title" className="section">
+    <section aria-labelledby="quote-title" className="section !pb-10 !pt-4 md:!pb-14">
       <div onTouchStart={(e) => { x0.current = e.touches[0].clientX; }} onTouchEnd={(e) => { if (x0.current === null) return; const dx = e.changedTouches[0].clientX - x0.current; if (Math.abs(dx) > 50) go(dx > 0 ? 1 : -1); x0.current = null; }}
-        className="card relative mx-auto max-w-3xl overflow-hidden px-6 py-8 text-center md:px-12 md:py-10"
+        className="card relative mx-auto max-w-3xl overflow-hidden px-5 py-6 text-center md:px-12 md:py-10"
         style={{ background: 'linear-gradient(160deg, color-mix(in srgb, var(--gold) 10%, var(--card)), var(--card))' }}>
         <span aria-hidden="true" className="pointer-events-none absolute -top-6 start-4 font-display text-[120px] leading-none gold opacity-20">”</span>
-        <h2 id="quote-title" className="mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-1 font-display text-sm gold" style={{ borderColor: 'color-mix(in srgb, var(--gold) 45%, transparent)' }}>
+        <h2 id="quote-title" className="mb-3 inline-flex items-center gap-2 rounded-full border px-4 py-1 font-display text-sm gold" style={{ borderColor: 'color-mix(in srgb, var(--gold) 45%, transparent)' }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z" /></svg>
           فائدة
         </h2>

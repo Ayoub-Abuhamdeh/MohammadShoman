@@ -48,11 +48,11 @@ export default function App() {
       <main id="main">
         <Hero />
         <SearchSection />
+        <DailyQuote />
         <Divider />
         <Style />
         <Divider />
         <Timeline />
-        <DailyQuote />
         <Divider />
         <Bookshelf />
         <StartPaths />
