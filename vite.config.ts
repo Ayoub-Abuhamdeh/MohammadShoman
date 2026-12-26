@@ -76,7 +76,7 @@ function offline(): Plugin {
     name: 'offline',
     apply: 'build',
     generateBundle(_, bundle) {
-      const files = Object.keys(bundle).filter((n) => !n.endsWith('.map') && n !== 'sitemap.xml' && n !== 'index.html');
+      const files = Object.keys(bundle).filter((n) => !n.endsWith('.map') && n !== 'sitemap.xml' && n !== 'index.html' && !/pdf/i.test(n));
       const shell = ['./', ...files, 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
       const covers = (readdirSync('public/covers', { recursive: true }) as string[]).map((n) => n.replace(/\\/g, '/')).filter((n) => /\.(jpe?g|png|webp)$/.test(n)).sort().map((n) => 'covers/' + n);
       const version = 'shoman-' + createHash('sha1').update(JSON.stringify([shell, covers])).digest('hex').slice(0, 10);

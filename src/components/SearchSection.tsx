@@ -3,6 +3,7 @@ import { categoryById, libraryTitles, type LibraryTitle } from '../data/books';
 import { bookCount } from '../data/stats';
 import { normalizeArabic } from '../lib/arabic';
 import { openBookFrom } from '../lib/bookLink';
+import { CLOSE_SEARCH } from '../lib/back';
 import { OPEN_SEARCH, scrollToTarget, ScrollTrigger } from '../lib/scroll';
 import TextSearch from './TextSearch';
 
@@ -59,8 +60,10 @@ export default function SearchSection() {
   useEffect(() => {
     // the header's search icon. Focus must happen inside the tap itself, or iPhones do not open the keyboard
     const on = () => { input.current?.focus({ preventScroll: true }); toTop(); };
+    const off = () => { input.current?.blur(); setQ(''); setInside(false); };
     window.addEventListener(OPEN_SEARCH, on);
-    return () => { window.removeEventListener(OPEN_SEARCH, on); timers.current.forEach(clearTimeout); };
+    window.addEventListener(CLOSE_SEARCH, off);
+    return () => { window.removeEventListener(OPEN_SEARCH, on); window.removeEventListener(CLOSE_SEARCH, off); timers.current.forEach(clearTimeout); };
   }, []);
 
   // the keyboard opened or changed height

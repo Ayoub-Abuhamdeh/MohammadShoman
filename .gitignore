@@ -9,3 +9,4 @@ dist
 # Claude scratch
 .claude/handoff.md
 .claude/settings.local.json
+.pdf-cache

@@ -6,6 +6,8 @@ import WelcomeQuote from './components/WelcomeQuote';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import SearchSection from './components/SearchSection';
+import PageReader from './components/PageReader';
+import { initBackButton } from './lib/back';
 import Timeline from './components/Timeline';
 import Style from './components/Style';
 import Bookshelf from './components/Bookshelf';
@@ -31,6 +33,8 @@ export default function App() {
     link?.addEventListener('load', refresh, { once: true });
     return stop;
   }, []);
+
+  useEffect(() => initBackButton(), []);
 
   const pick = useCallback((id: CategoryId) => {
     setFilter(id);
@@ -67,6 +71,7 @@ export default function App() {
         <Sources />
       </main>
       <Footer />
+      <PageReader />
     </>
   );
 }

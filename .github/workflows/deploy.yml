@@ -25,6 +25,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # the books' PDFs (from Drive), so a search result can open its exact page
+      - uses: actions/cache/restore@v4
+        with:
+          path: .pdf-cache
+          key: pdf-${{ github.run_id }}
+          restore-keys: pdf-
+      - id: pdf
+        run: node scripts/fetch-pdfs.mjs
+      - if: steps.pdf.outputs.fresh != '0'
+        uses: actions/cache/save@v4
+        with:
+          path: .pdf-cache
+          key: pdf-${{ github.run_id }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

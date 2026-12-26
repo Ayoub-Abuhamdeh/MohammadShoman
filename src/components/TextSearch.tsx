@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { libraryTitles, type LibraryTitle } from '../data/books';
+import { openPage } from '../lib/pageLink';
 import { loadText, search, type BookHits } from '../lib/textSearch';
 
 type Data = Awaited<ReturnType<typeof loadText>>;
@@ -44,9 +45,14 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
               </div>
               <ul className="space-y-1.5 text-sm leading-7">
                 {r.hits.map((h) => (
-                  <li key={h.page} className="flex gap-2">
-                    <span className="shrink-0 gold">ص {h.page}</span>
-                    <span className="muted">{h.before}<mark className="rounded px-0.5" style={{ background: 'color-mix(in srgb, var(--gold) 35%, transparent)', color: 'inherit' }}>{h.match}</mark>{h.after}</span>
+                  <li key={h.page}>
+                    <button type="button" aria-haspopup="dialog" aria-label={`افتح صفحة ${h.page} من ${t.title}`}
+                      onClick={() => t.driveUrl && openPage({ title: t.title, driveUrl: t.driveUrl, page: h.page })}
+                      className="flex min-h-11 w-full items-start gap-2 rounded-lg border px-3 py-2 text-start hover:border-[var(--gold)] active:bg-[var(--bg-2)]" style={{ borderColor: 'var(--line)' }}>
+                      <span className="shrink-0 font-bold gold">ص {h.page}</span>
+                      <span className="flex-1 muted">{h.before}<mark className="rounded px-0.5" style={{ background: 'color-mix(in srgb, var(--gold) 35%, transparent)', color: 'inherit' }}>{h.match}</mark>{h.after}</span>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-1.5 shrink-0 gold" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                    </button>
                   </li>
                 ))}
               </ul>
