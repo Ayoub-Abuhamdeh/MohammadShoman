@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { scrollToTarget } from '../lib/scroll';
+import { OPEN_SEARCH, scrollToTarget } from '../lib/scroll';
 import { promptInstall, useInstall } from '../lib/install';
 
 /** «ثبّت التطبيق»: shown only when the browser can install the site, or on iPhone / iPad with how-to. */
@@ -16,9 +16,10 @@ function InstallButton() {
   return (
     <div className="relative">
       <button type="button" onClick={() => (mode === 'prompt' ? promptInstall() : setHint((h) => !h))} aria-expanded={mode === 'ios' ? hint : undefined}
-        className="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm" style={{ borderColor: 'var(--line)' }}>
+        aria-label="ثبّت التطبيق"
+        className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border text-sm sm:px-3" style={{ borderColor: 'var(--line)' }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M12 7v7M9 11l3 3 3-3M10 18h4" /></svg>
-        ثبّت التطبيق
+        <span className="hidden sm:inline">ثبّت التطبيق</span>
       </button>
       {hint && (
         <p role="status" className="card absolute end-0 top-full mt-2 w-64 p-3 text-sm leading-7 shadow-xl">
@@ -63,8 +64,8 @@ export default function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all ${scrolled ? 'backdrop-blur-md shadow-sm' : ''}`}
       style={{ background: scrolled ? 'color-mix(in srgb, var(--bg) 85%, transparent)' : 'transparent' }}>
-      <nav aria-label="التنقل الرئيسي" className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-        <a href="#top" onClick={(e) => { e.preventDefault(); scrollToTarget(0); }} className="font-callig text-xl font-bold gold-shimmer">
+      <nav aria-label="التنقل الرئيسي" className="mx-auto flex max-w-6xl items-center justify-between px-3 py-2.5 sm:px-5">
+        <a href="#top" onClick={(e) => { e.preventDefault(); scrollToTarget(0); }} className="whitespace-nowrap font-callig text-lg font-bold gold-shimmer sm:text-xl">
           محمد شومان الرملي
         </a>
         <ul className="hidden gap-6 text-sm md:flex">
@@ -74,9 +75,12 @@ export default function Header() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
         <InstallButton />
-        <button onClick={toggle} aria-label={dark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'} className="rounded-full border p-2" style={{ borderColor: 'var(--line)' }}>
+        <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH))} aria-label="ابحث عن كتاب" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border" style={{ borderColor: 'var(--line)' }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+        </button>
+        <button onClick={toggle} aria-label={dark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن'} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border" style={{ borderColor: 'var(--line)' }}>
           {dark ? (
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
           ) : (

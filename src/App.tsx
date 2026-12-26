@@ -5,6 +5,7 @@ import IntroLoader from './components/IntroLoader';
 import WelcomeQuote from './components/WelcomeQuote';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import SearchSection from './components/SearchSection';
 import Timeline from './components/Timeline';
 import Style from './components/Style';
 import Bookshelf from './components/Bookshelf';
@@ -46,6 +47,7 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero />
+        <SearchSection />
         <Divider />
         <Style />
         <Divider />

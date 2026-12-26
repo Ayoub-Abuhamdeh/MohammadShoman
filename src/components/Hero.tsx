@@ -98,32 +98,32 @@ export default function Hero() {
           </motion.p>
         </div>
 
-        <div className="relative mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
+        <div className="relative mx-auto mt-8 grid max-w-4xl gap-2 sm:mt-12 sm:grid-cols-3 sm:gap-4">
           {info.map((c, i) => (
             <motion.div key={c.k} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 + i * 0.15 }}
               whileHover={{ y: -4 }}
-              className="card relative overflow-hidden p-5 text-center backdrop-blur-sm" style={{ background: 'var(--card)' }}>
+              className="card relative overflow-hidden px-4 py-2.5 text-center backdrop-blur-sm max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 max-sm:pe-24 max-sm:text-start sm:p-5" style={{ background: 'var(--card)' }}>
               <svg viewBox="-20 -20 40 40" className="absolute -start-4 -top-4 h-16 w-16 opacity-20 spin-mid" aria-hidden="true">
                 <polygon points={starPoints(8, 18, 9)} fill="none" stroke="var(--gold)" />
               </svg>
               <span className="absolute end-3 top-3"><SourceTip ids={c.ids} align="end" /></span>
               <p className="text-sm muted">{c.k}</p>
-              <p className="font-display text-xl font-bold">{c.v}</p>
+              <p className="font-display text-base font-bold sm:text-xl">{c.v}</p>
               {c.s && <p className="text-sm muted">{c.s}</p>}
             </motion.div>
           ))}
         </div>
 
-        <div ref={statsRef} className="relative mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-6 border-y py-6 md:grid-cols-4" style={{ borderColor: 'var(--line)' }}>
+        <div ref={statsRef} className="relative mx-auto mt-6 grid max-w-4xl grid-cols-2 gap-x-6 gap-y-3 border-y py-4 sm:mt-10 sm:gap-6 sm:py-6 md:grid-cols-4" style={{ borderColor: 'var(--line)' }}>
           {profile.stats.map((s) => (
             <div key={s.label}>
-              <p className="font-display text-4xl font-bold gold"><Counter value={s.value} prefix={s.prefix} start={statsIn} /></p>
+              <p className="font-display text-3xl font-bold gold sm:text-4xl"><Counter value={s.value} prefix={s.prefix} start={statsIn} /></p>
               <p className="text-sm muted">{s.label}</p>
             </div>
           ))}
         </div>
 
-        <motion.button onClick={() => scrollToTarget('#timeline')} className="btn-primary relative mt-10"
+        <motion.button onClick={() => scrollToTarget('#timeline')} className="btn-primary relative mt-6 sm:mt-10"
           whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
           ابدأ الرحلة
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="animate-bounce"><path d="M12 5v14M5 12l7 7 7-7" /></svg>

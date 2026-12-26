@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { categories, categoryById, libraryTitles, type CategoryId, type LibraryTitle } from '../data/books';
-import { normalizeArabic } from '../lib/arabic';
 import { useReducedMotion } from '../lib/hooks';
 import BookCover from './BookCover';
 import BookModal from './BookModal';
@@ -9,7 +8,6 @@ import BookOpener, { type OpenFrom } from './BookOpener';
 import { closeBook, OPEN_BOOK, pushBook, replaceBook, useBookRoute, type OpenBookDetail } from '../lib/bookLink';
 import { STATUS_TEXT, useReadingList } from '../lib/readingList';
 import PrintList, { usePrintList } from './PrintList';
-import TextSearch from './TextSearch';
 import { bookCount } from '../data/stats';
 
 function TiltCard({ children, onOpen, label }: { children: React.ReactNode; onOpen: (rect: DOMRect) => void; label: string }) {
@@ -47,9 +45,7 @@ function useIsMobile() {
 }
 
 export default function Library({ filter, setFilter }: { filter: CategoryId | 'all'; setFilter: (f: CategoryId | 'all') => void }) {
-  const [q, setQ] = useState('');
   const { printing, print } = usePrintList();
-  const [inside, setInside] = useState(false); // search inside the books' text instead of the titles
   const reduce = useReducedMotion();
   const [opening, setOpening] = useState<(OpenFrom & { book: LibraryTitle }) | null>(null);
   const [modal, setModal] = useState<LibraryTitle | null>(null);
@@ -81,18 +77,17 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
     window.addEventListener(OPEN_BOOK, on);
     return () => window.removeEventListener(OPEN_BOOK, on);
   }, []);
-  const nq = normalizeArabic(q);
   const saved = useReadingList();
   const savedCount = libraryTitles.filter((t) => saved[t.slug]).length;
   const [mine, setMine] = useState(false); // «قائمتي»: only the books this visitor marked
   const list = useMemo(
-    () => libraryTitles.filter((t) => (filter === 'all' || t.category === filter) && (!nq || normalizeArabic(t.title).includes(nq)) && (!mine || !!saved[t.slug])),
-    [filter, nq, mine, saved],
+    () => libraryTitles.filter((t) => (filter === 'all' || t.category === filter) && (!mine || !!saved[t.slug])),
+    [filter, mine, saved],
   );
   const mobile = useIsMobile();
   const page = mobile ? PAGE_PHONE : PAGE_WIDE;
   const [shown, setShown] = useState(page);
-  useEffect(() => setShown(page), [filter, nq, page, mine]); // a new search or category starts again from the first page
+  useEffect(() => setShown(page), [filter, page, mine]); // a new category starts again from the first page
   const visible = list.slice(0, shown);
   const left = list.length - visible.length;
 
@@ -102,35 +97,20 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
       <p className="mb-6 muted">{bookCount} كتاباً من كتب الشيخ. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
 
       <div className="card mb-8 p-4 md:p-5">
-        {/* row 1: search + result count */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="relative block flex-1">
-            <span className="sr-only">ابحث في العناوين</span>
-            <svg className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={inside ? 'ابحث عن كلمة أو عبارة داخل الكتب…' : 'ابحث في العناوين…'}
-              className="w-full rounded-full border py-2.5 pe-5 ps-11 outline-none focus:border-[var(--gold)]"
-              style={{ background: 'var(--bg)', borderColor: 'var(--line)' }} />
-          </label>
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
-            <div className="flex gap-1 rounded-full border p-1" style={{ borderColor: 'var(--line)' }} role="group" aria-label="مكان البحث">
-              <button type="button" className="chip border-0 px-3 py-1 text-sm" aria-pressed={!inside} onClick={() => setInside(false)}>في العناوين</button>
-              <button type="button" className="chip border-0 px-3 py-1 text-sm" aria-pressed={inside} onClick={() => setInside(true)}>داخل الكتب</button>
-            </div>
-            <button type="button" className="chip inline-flex items-center gap-1.5" aria-pressed={mine} onClick={() => setMine((m) => !m)}
-              title="الكتب التي علّمتها، محفوظة في متصفحك فقط">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill={mine ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
-              قائمتي ({savedCount})
-            </button>
-            {!inside && <p className="text-sm muted sm:w-20 sm:text-end" aria-live="polite">{list.length} نتيجة</p>}
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" className="chip inline-flex items-center gap-1.5" aria-pressed={mine} onClick={() => setMine((m) => !m)}
+            title="الكتب التي علّمتها، محفوظة في متصفحك فقط">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill={mine ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+            قائمتي ({savedCount})
+          </button>
+          {(mine || filter !== 'all') && <p className="text-sm muted" aria-live="polite">النتائج: {list.length}</p>}
         </div>
-        {/* row 2: categories */}
-        {!inside && <div className="mt-4 flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--line)' }} role="group" aria-label="تصفية حسب التصنيف">
+        <div className="mt-4 flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--line)' }} role="group" aria-label="تصفية حسب التصنيف">
           <button className="chip" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>الكل</button>
           {categories.map((c) => (
             <button key={c.id} className="chip" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>{c.label}</button>
           ))}
-        </div>}
+        </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs muted">* التصنيف مبني على العنوان فقط، وليس من المصدر.</p>
           <button type="button" onClick={print} className="btn-ghost px-4 py-1.5 text-sm" title="قائمة بكل الكتب مرتبة بالموضوع، للطباعة أو الحفظ PDF">
@@ -139,7 +119,6 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
           </button>
         </div>
       </div>
-      {inside ? <TextSearch q={q} onOpen={(t) => { setModal(t); pushBook(t.slug); }} /> : <>
       <motion.ul layout className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <AnimatePresence mode="popLayout">
           {visible.map((t) => {
@@ -183,10 +162,9 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
             : 'لا توجد نتائج.'}
         </p>
       )}
-      </>}
       {printing && <PrintList />}
       {opening && <BookOpener from={opening} onOpened={opened} onDone={landed} />}
-      <BookModal book={modal} onClose={close} handoff={handoff} items={inside ? undefined : list} onNavigate={(b) => { setModal(b as LibraryTitle); replaceBook((b as LibraryTitle).slug); }} />
+      <BookModal book={modal} onClose={close} handoff={handoff} items={list} onNavigate={(b) => { setModal(b as LibraryTitle); replaceBook((b as LibraryTitle).slug); }} />
     </section>
   );
 }

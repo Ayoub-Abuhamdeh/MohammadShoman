@@ -8,7 +8,7 @@ const MAX_BOOKS = 40;
 const pagesWord = (n: number) => (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? n + ' صفحات' : n + ' صفحة');
 
 /** «داخل الكتب»: results of a search in the books' text, by book, with the page and a few words around each match. */
-export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: LibraryTitle) => void }) {
+export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: LibraryTitle, el: Element) => void }) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState(false);
   const [dq, setDq] = useState(q);
@@ -37,7 +37,7 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
           return (
             <li key={r.slug} className="card p-4 md:p-5">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                <button type="button" onClick={() => onOpen(t)} aria-haspopup="dialog" className="text-start font-display text-lg font-bold hover:underline" style={{ color: 'var(--accent)' }}>
+                <button type="button" onClick={(e) => onOpen(t, e.currentTarget)} aria-haspopup="dialog" className="text-start font-display text-lg font-bold hover:underline" style={{ color: 'var(--accent)' }}>
                   {t.title}
                 </button>
                 <span className="text-xs muted">{pagesWord(r.count)}</span>

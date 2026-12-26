@@ -31,6 +31,9 @@ export function scrollToTarget(target: string | HTMLElement | number, immediate 
   }
 }
 
+/** The header's search icon: go to the search box and open the keyboard. */
+export const OPEN_SEARCH = 'open-search';
+
 /** Freeze the page behind a popup. Counted, so nested popups unlock correctly. */
 let locks = 0;
 // phones (no Lenis there): a finger on the dimmed page must not move it; scrolling inside the popup still works
