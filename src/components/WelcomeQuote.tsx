@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { quotes } from '../data/quotes';
+import QuoteActions from './QuoteActions';
 import { INTRO_DONE } from './IntroLoader';
 import { lockScroll, unlockScroll } from '../lib/scroll';
 
@@ -54,7 +55,8 @@ export default function WelcomeQuote() {
             </p>
             <blockquote className="text-lg font-semibold leading-[2] md:text-xl" style={{ color: 'var(--accent)' }}>«{q.text}»</blockquote>
             <p className="mt-3 text-sm muted">من كتاب <span className="font-bold gold">«{q.book.title}»</span>، ص {q.page}</p>
-            <button ref={btn} type="button" onClick={() => setOpen(false)} className="btn-primary mt-6">ادخل الموقع</button>
+            <div className="mt-5"><QuoteActions q={q} /></div>
+            <button ref={btn} type="button" onClick={() => setOpen(false)} className="btn-primary mt-4">ادخل الموقع</button>
           </motion.div>
         </motion.div>
       )}

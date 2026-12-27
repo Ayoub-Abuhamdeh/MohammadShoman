@@ -30,7 +30,8 @@ export function initBackButton(): () => void {
 
   /** One back press. */
   const back = () => {
-    if (popup()) window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    // sent from <body>, not window, so the popup on top (listening first) can keep it from the one under it
+    if (popup()) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     else if (searching()) window.dispatchEvent(new Event(CLOSE_SEARCH));
     else if (window.scrollY > FAR) { goingTop = true; scrollToTarget(0); }
     setTimeout(sync, 80);

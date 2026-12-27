@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { quotes } from '../data/quotes';
+import QuoteActions from './QuoteActions';
 import { openBookFrom } from '../lib/bookLink';
 
 /** A different passage on each visit (never the same one twice in a row). */
@@ -47,7 +48,8 @@ export default function DailyQuote() {
             </figure>
           ))}
         </div>
-        <div className="mt-6 flex items-center justify-center gap-2 sm:gap-3">
+        <div className="mt-5"><QuoteActions q={q} /></div>
+        <div className="mt-4 flex items-center justify-center gap-2 sm:gap-3">
           <button type="button" onClick={() => go(-1)} aria-label="الفائدة السابقة" className="btn-ghost h-9 w-9 shrink-0 justify-center rounded-full" style={{ padding: 0 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </button>
