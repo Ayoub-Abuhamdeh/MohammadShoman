@@ -53,7 +53,7 @@ export default function StartPaths() {
           </motion.div>
         </AnimatePresence>
       </div>
-      <p className="mt-3 text-xs muted">* هذه المسارات اقتراح من الموقع بحسب عناوين الكتب، وليست من اختيار الشيخ.</p>
+      <p className="mt-3 text-xs muted">* هذه المسارات اقتراح من الموقع بحسب عناوين الكتب، وليست من اختيار المؤلف.</p>
     </section>
   );
 }

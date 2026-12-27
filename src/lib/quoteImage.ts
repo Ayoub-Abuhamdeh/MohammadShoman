@@ -15,7 +15,7 @@ const W = 1080, H = 1350;
 const NASKH = '"Noto Naskh Arabic", "NaskhFallback", serif';
 const RUQAA = '"Aref Ruqaa", "RuqaaFallback", serif';
 
-export const quoteText = (q: Quote) => `«${q.text}»\n\nمن كتاب «${q.book.title}»، ص ${q.page}\nالشيخ محمد شومان الرملي`;
+export const quoteText = (q: Quote) => `«${q.text}»\n\nمن كتاب «${q.book.title}»، ص ${q.page}\nمحمد شومان الرملي`;
 
 function wrap(c: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = [];
@@ -101,7 +101,7 @@ export async function drawQuote(q: Quote, p: Palette): Promise<Blob> {
   for (; small > 22; small -= 1) { c.font = `700 ${small}px ${NASKH}`; if (c.measureText(from).width <= 860) break; }
   c.fillText(from, W / 2, 1112);
   c.fillStyle = p.gold;
-  c.font = `700 62px ${RUQAA}`; c.fillText('الشيخ محمد شومان الرملي', W / 2, 1208);
+  c.font = `700 62px ${RUQAA}`; c.fillText('محمد شومان الرملي', W / 2, 1208);
 
   return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error('no image'))), 'image/png'));
 }

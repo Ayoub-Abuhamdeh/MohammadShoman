@@ -2,7 +2,7 @@
 # Keeps the books in the "books" release of this repository: a permanent copy that does not depend on Drive.
 # Adds what is missing. Never replaces or deletes a PDF that is already there.
 set -euo pipefail
-gh release view books >/dev/null 2>&1 || gh release create books --latest=false --title "كتب الشيخ محمد شومان الرملي" \
+gh release view books >/dev/null 2>&1 || gh release create books --latest=false --title "كتب محمد شومان الرملي" \
   --notes "نسخة احتياطية دائمة من ملفات الكتب. الموقع يقرأ منها. لا تحذفها. لتنزيل كل الكتب دفعة واحدة بأسمائها: all-books.zip"
 
 gh release view books --json assets --jq '.assets[].name' > /tmp/have.txt

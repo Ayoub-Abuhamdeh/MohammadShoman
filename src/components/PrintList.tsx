@@ -30,7 +30,7 @@ export default function PrintList() {
   return createPortal(
     <div id="print-list" dir="rtl" lang="ar">
       <header className="pl-head">
-        <h1>مؤلفات الشيخ {profile.name}</h1>
+        <h1>مؤلفات {profile.name}</h1>
         <p>{bookCount} كتاباً، مرتبة بحسب الموضوع. التصنيف مبني على العناوين.</p>
       </header>
       {categories.map((c) => {

@@ -94,7 +94,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   return (
     <section id="library" aria-labelledby="library-title" className="section pt-0">
       <h3 id="library-title" className="mb-2 font-display text-2xl font-bold gold">المكتبة الكاملة</h3>
-      <p className="mb-6 muted">{bookCount} كتاباً من كتب الشيخ. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
+      <p className="mb-6 muted">{bookCount} كتاباً من كتب محمد شومان الرملي. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
 
       <div className="card mb-8 p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

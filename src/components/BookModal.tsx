@@ -172,7 +172,7 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
             )}
             {listed && (
               <p className="mt-3 text-sm leading-7 muted">
-                {listed.noorUrl ? 'من كتب الشيخ المنشورة على مكتبة نور. ' : ''}التصنيف مبني على العنوان فقط.
+                {listed.noorUrl ? 'من كتب المؤلف المنشورة على مكتبة نور. ' : ''}التصنيف مبني على العنوان فقط.
               </p>
             )}
             <div className="clear-both" />

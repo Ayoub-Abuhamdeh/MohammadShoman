@@ -34,7 +34,7 @@ export function Footer() {
         <div>
           <p className="font-callig text-2xl font-bold gold-shimmer">{profile.name}</p>
         </div>
-        <a href={sourceHref(NOOR_AUTHOR_PAGES[1])} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">صفحة الشيخ على مكتبة نور</a>
+        <a href={sourceHref(NOOR_AUTHOR_PAGES[1])} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">صفحة المؤلف على مكتبة نور</a>
         <button onClick={() => scrollToTarget(0)} className="btn-ghost text-sm" aria-label="العودة للأعلى">
           العودة للأعلى
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>

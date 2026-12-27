@@ -16,7 +16,7 @@
 
 ## الدقة والمصادر
 
-كل معلومة في الموقع منقولة من مصدر موثّق، وبجانبها زر «المصدر» يفتح الرابط الأصلي. لم تُضف أي معلومة لا مصدر لها، ولا يحتوي الموقع على صور شخصية للشيخ.
+كل معلومة في الموقع منقولة من مصدر موثّق، وبجانبها زر «المصدر» يفتح الرابط الأصلي. لم تُضف أي معلومة لا مصدر لها، ولا يحتوي الموقع على صور شخصية للمؤلف.
 
 ---
 
@@ -38,4 +38,4 @@ The site brings his life and works together on one page, with a design inspired 
 
 ## Accuracy
 
-Every fact on the site comes from a documented source, and a "Source" button next to it opens the original link. Nothing without a source was added, and the site shows no personal photos of the Sheikh.
+Every fact on the site comes from a documented source, and a "Source" button next to it opens the original link. Nothing without a source was added, and the site shows no personal photos of the author.
