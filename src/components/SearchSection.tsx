@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { categoryById, libraryTitles, type LibraryTitle } from '../data/books';
 import { bookCount } from '../data/stats';
 import { normalizeArabic } from '../lib/arabic';
 import { openBookFrom } from '../lib/bookLink';
 import { CLOSE_SEARCH } from '../lib/back';
-import { OPEN_SEARCH, scrollToTarget, ScrollTrigger } from '../lib/scroll';
+import { lockScroll, OPEN_SEARCH, scrollToTarget, ScrollTrigger, unlockScroll } from '../lib/scroll';
 import TextSearch from './TextSearch';
 
 const PAGE = 8;
@@ -23,7 +24,7 @@ function Thumb({ t }: { t: LibraryTitle }) {
 
 /**
  * «ابحث عن كتاب»: one box, results right under it.
- * On phones the box moves to the top of the screen when it is tapped, so the results show above the keyboard;
+ * On phones it fills the screen when tapped: box at the top, results between it and the keyboard;
  * dragging the results closes the keyboard.
  */
 export default function SearchSection() {
@@ -33,48 +34,56 @@ export default function SearchSection() {
   const secRef = useRef<HTMLElement>(null);
   const boxRef = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const timers = useRef<number[]>([]);
-
-  const toTop = () => {
-    const box = boxRef.current;
-    if (box) scrollToTarget(Math.max(0, box.getBoundingClientRect().top + window.scrollY - HEADER));
-  };
+  const panel = useRef<HTMLDivElement>(null);
   /**
-   * The browser itself scrolls the box to just above the keyboard (when the keyboard finishes opening, and again on typing),
-   * which hides the results. Bring the box back to the top of the part of the screen that is really visible.
+   * Phones: the search fills the screen while it is used, with the box at the very top.
+   * The page is not scrolled at all, so there is nothing for the phone (iPhones above all) to pull back on every letter.
    */
-  const settle = () => {
-    const box = boxRef.current;
-    if (!box || document.activeElement !== input.current || !window.matchMedia('(pointer: coarse)').matches) return;
-    const d = box.getBoundingClientRect().top - (window.visualViewport?.offsetTop ?? 0) - HEADER;
-    if (Math.abs(d) > 6) scrollToTarget(Math.max(0, window.scrollY + d), true);
+  const [full, setFull] = useState(false);
+  const isFull = useRef(false); isFull.current = full;
+  const phone = () => window.matchMedia('(pointer: coarse)').matches;
+  // drawn at once, before the phone looks where the box is
+  const openFull = () => {
+    if (isFull.current || !phone()) return;
+    if (secRef.current) secRef.current.style.minHeight = `${secRef.current.offsetHeight}px`; // the page keeps its height
+    flushSync(() => setFull(true));
   };
-  const settleSoon = (...delays: number[]) => {
-    timers.current.forEach(clearTimeout);
-    timers.current = delays.map((ms) => window.setTimeout(settle, ms));
-  };
-  const onFocus = () => {
-    if (!window.matchMedia('(pointer: coarse)').matches) return;
-    settleSoon(60, 350, 700, 1100); // keyboards open at different speeds
-  };
+  const close = () => { input.current?.blur(); setQ(''); setInside(false); setFull(false); if (secRef.current) secRef.current.style.minHeight = ''; };
+
   useEffect(() => {
     // the header's search icon. Focus must happen inside the tap itself, or iPhones do not open the keyboard
-    const on = () => { input.current?.focus({ preventScroll: true }); toTop(); };
-    const off = () => { input.current?.blur(); setQ(''); setInside(false); };
+    const on = () => {
+      openFull();
+      input.current?.focus({ preventScroll: true });
+      const box = boxRef.current;
+      if (!phone() && box) scrollToTarget(Math.max(0, box.getBoundingClientRect().top + window.scrollY - HEADER));
+    };
     window.addEventListener(OPEN_SEARCH, on);
-    window.addEventListener(CLOSE_SEARCH, off);
-    return () => { window.removeEventListener(OPEN_SEARCH, on); window.removeEventListener(CLOSE_SEARCH, off); timers.current.forEach(clearTimeout); };
+    window.addEventListener(CLOSE_SEARCH, close);
+    return () => { window.removeEventListener(OPEN_SEARCH, on); window.removeEventListener(CLOSE_SEARCH, close); };
   }, []);
 
-  // the keyboard opened or changed height
+  // full screen: hold the page still, and fit the panel to the part of the screen above the keyboard
   useEffect(() => {
+    const el = panel.current;
+    if (!full || !el) return;
+    lockScroll();
     const vv = window.visualViewport;
-    const on = () => { if (document.activeElement === input.current) settleSoon(80, 350); };
-    vv?.addEventListener('resize', on);
-    return () => vv?.removeEventListener('resize', on);
-  }, []);
-  // every new set of results
-  useEffect(() => { if (q) settleSoon(0, 150, 400); }, [q]);
+    const fit = () => {
+      if (!vv) return;
+      el.style.transform = vv.offsetTop > 0 ? `translateY(${vv.offsetTop}px)` : '';
+      el.style.paddingBottom = `${Math.max(0, document.documentElement.clientHeight - vv.height)}px`;
+    };
+    fit();
+    vv?.addEventListener('resize', fit);
+    vv?.addEventListener('scroll', fit);
+    return () => {
+      unlockScroll();
+      vv?.removeEventListener('resize', fit);
+      vv?.removeEventListener('scroll', fit);
+      el.style.transform = ''; el.style.paddingBottom = '';
+    };
+  }, [full]);
 
   // results push the page down: the pinned timeline below must measure its place again
   useEffect(() => {
@@ -97,10 +106,18 @@ export default function SearchSection() {
 
   return (
     <section ref={secRef} id="search" aria-labelledby="search-title" className="relative mx-auto max-w-3xl px-5 pb-10 pt-6">
-      <h2 id="search-title" className="mb-4 text-center font-display text-3xl font-bold" style={{ color: 'var(--accent)' }}>ابحث عن كتاب</h2>
-      <form ref={boxRef} role="search" onSubmit={(e) => { e.preventDefault(); hideKeyboard(); }} className="relative">
+      <div ref={panel} data-search-full={full || undefined} className={full ? 'fixed inset-0 z-[60] flex flex-col px-3 pt-3' : ''} style={full ? { background: 'var(--bg)' } : undefined}>
+      <h2 id="search-title" className={full ? 'sr-only' : 'mb-4 text-center font-display text-3xl font-bold'} style={{ color: 'var(--accent)' }}>ابحث عن كتاب</h2>
+      <div className={full ? 'flex shrink-0 items-center gap-2' : ''}>
+      {full && (
+        <button type="button" aria-label="إغلاق البحث" onClick={close} className="grid h-11 w-9 shrink-0 place-items-center rounded-full gold">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+      )}
+      <form ref={boxRef} role="search" onSubmit={(e) => { e.preventDefault(); hideKeyboard(); }} className="relative min-w-0 flex-1">
         <svg className="pointer-events-none absolute start-5 top-1/2 h-5 w-5 -translate-y-1/2 gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-        <input ref={input} type="text" enterKeyHint="search" autoComplete="off" value={q} onFocus={onFocus} onChange={(e) => change(e.target.value)}
+        <input ref={input} type="text" enterKeyHint="search" autoComplete="off" value={q} onFocus={openFull}
+          onMouseDown={(e) => { if (!full && phone()) { e.preventDefault(); openFull(); input.current?.focus({ preventScroll: true }); } }} onChange={(e) => change(e.target.value)}
           aria-label="ابحث عن كتاب" placeholder="اكتب اسم الكتاب…"
           className="w-full rounded-full border-2 py-2.5 pe-14 ps-14 text-lg outline-none focus-visible:!rounded-full focus-visible:!outline-none sm:py-3.5 focus:border-[var(--gold)]"
           style={{ background: 'var(--card)', borderColor: 'var(--line)' }} />
@@ -111,7 +128,9 @@ export default function SearchSection() {
           </button>
         )}
       </form>
+      </div>
 
+      <div data-lenis-prevent={full || undefined} className={full ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6' : ''}>
       {!nq ? (
         <p className="mt-3 text-center text-sm muted">{bookCount} كتاباً. اكتب أي كلمة من العنوان.</p>
       ) : (
@@ -145,6 +164,8 @@ export default function SearchSection() {
           )}
         </div>
       )}
+      </div>
+      </div>
     </section>
   );
 }

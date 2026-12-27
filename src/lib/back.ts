@@ -24,7 +24,7 @@ export function initBackButton(): () => void {
   const ownStep = () => { const s = window.history.state; return !!(s?.pushed || s?.reader || s?.page); };
   const searching = () => {
     const i = document.querySelector<HTMLInputElement>('#search input');
-    return !!i && (!!i.value || document.activeElement === i);
+    return !!i && (!!i.value || document.activeElement === i || !!i.closest('[data-search-full]'));
   };
   const needed = () => popup() || searching() || (window.scrollY > FAR && !goingTop);
 
