@@ -1,7 +1,9 @@
 /**
  * Runs in the deploy workflow, after the build: copies the books' PDFs from Drive into dist/pdf,
  * so the site can open a book on an exact page (Drive's own viewer cannot be told a page).
- * Already downloaded files come from the cache folder. A file that fails is skipped: that book opens in Drive's viewer instead.
+ * The permanent copy is the "books" release of this repository: the workflow puts its files in the cache folder first,
+ * so only books that are not in it yet are taken from Drive (and then added to it by scripts/backup-books.sh).
+ * A file that fails is skipped: that book opens in Drive's viewer instead.
  */
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 
