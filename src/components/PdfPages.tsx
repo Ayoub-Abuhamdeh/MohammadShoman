@@ -49,7 +49,7 @@ export default function PdfPages({ url, page, onPage, onError }: { url: string; 
 
   useEffect(() => {
     let off = false;
-    const task = pdfjs.getDocument({ url: new URL(url, document.baseURI).href, disableAutoFetch: true, disableStream: true });
+    const task = pdfjs.getDocument({ url: new URL(url, document.baseURI).href, disableAutoFetch: true, disableStream: true, standardFontDataUrl: new URL('pdfjs/standard_fonts/', document.baseURI).href, cMapUrl: new URL('pdfjs/cmaps/', document.baseURI).href });
     task.promise
       .then(async (pdf) => {
         const v = (await pdf.getPage(Math.min(page, pdf.numPages))).getViewport({ scale: 1 });

@@ -7,17 +7,11 @@ import { bookYear, gregorianOf } from '../data/bookYears';
 import { lockScroll, unlockScroll } from '../lib/scroll';
 import BookCover from './BookCover';
 import { bookUrl } from '../lib/bookLink';
+import { driveId, hostedPdfs, openPage } from '../lib/pageLink';
 import { listKey, STATUS_TEXT, toggleStatus, useReadingList, type ListStatus } from '../lib/readingList';
 
 /** "1422هـ (2001–2002م)" */
 const yearText = (h: number) => { const [a, b] = gregorianOf(h); return `${h}هـ (${a}–${b}م)`; };
-
-/** A Drive file link -> its in-page viewer (null for anything else). */
-const drivePreview = (url?: string) => {
-  const m = url?.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
-  return m ? `https://drive.google.com/file/d/${m[1]}/preview` : null;
-};
-type Reading = { title: string; src: string; open: string };
 
 const NA = 'غير مذكور';
 
@@ -66,19 +60,6 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
     prevFocus.current = document.activeElement as HTMLElement;
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (readingRef.current) {
-        // the reader is on top: Esc closes it, Tab stays inside it, arrows do nothing
-        if (e.key === 'Escape') closeReaderRef.current();
-        else if (e.key === 'Tab') {
-          const r = readerRef.current; if (!r) return;
-          const items = Array.from(r.querySelectorAll<HTMLElement>('a[href], button, iframe'));
-          const first = items[0], last = items[items.length - 1];
-          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-          else if (!r.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
-        }
-        return;
-      }
       if (e.key === 'Tab') {
         // keep keyboard focus inside the popup until it closes
         const d = dialogRef.current; if (!d) return;
@@ -97,34 +78,9 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
     return () => { unlockScroll(); window.removeEventListener('keydown', onKey); prevFocus.current?.focus?.(); };
   }, [open, onClose]);
 
-  // «اقرأ هنا»: the Drive PDF inside the site. It gets its own history step, so the phone's back button closes it first.
-  const [reading, setReading] = useState<Reading | null>(null);
-  const readingRef = useRef<Reading | null>(null); readingRef.current = reading;
-  const readerRef = useRef<HTMLDivElement>(null);
-  const readerClose = useRef<HTMLButtonElement>(null);
-  const readerFrom = useRef<HTMLElement | null>(null);
-  const [frameReady, setFrameReady] = useState(false);
-  const openReader = (r: Reading) => {
-    readerFrom.current = document.activeElement as HTMLElement;
-    setFrameReady(false);
-    setReading(r);
-    window.history.pushState({ ...window.history.state, reader: true }, '', window.location.href);
-  };
-  const closeReader = () => {
-    if (window.history.state?.reader) window.history.back(); // popstate below hides it
-    else setReading(null);
-  };
-  const closeReaderRef = useRef(closeReader); closeReaderRef.current = closeReader;
-  useEffect(() => {
-    const onPop = () => { if (readingRef.current && !window.history.state?.reader) setReading(null); };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
-  useEffect(() => { if (!book) setReading(null); }, [book]);
-  useEffect(() => {
-    if (reading) readerClose.current?.focus();
-    else readerFrom.current?.focus?.();
-  }, [reading]);
+  // our own copy of the PDF, when there is one: reading and download then do not depend on Drive
+  const [hosted, setHosted] = useState<Set<string> | null>(null);
+  useEffect(() => { if (open) void hostedPdfs().then(setHosted); }, [open]);
 
   const list = useReadingList();
 
@@ -160,7 +116,8 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
   const drive = b?.driveUrl;
   const noor = featured ? featured.downloadUrl : listed?.noorUrl;
   const extras = b?.extras ?? [];
-  const preview = drivePreview(drive);
+  const fileId = driveId(drive);
+  const own = !!fileId && !!hosted?.has(fileId);
   const key = b ? listKey(b) : '';
   const status = list[key] as ListStatus | undefined;
 
@@ -238,13 +195,13 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
               ))}
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              {preview ? (
+              {fileId ? (
                 <>
-                  <button type="button" className="btn-primary" aria-haspopup="dialog" onClick={() => openReader({ title: b.title, src: preview, open: drive! })}>
+                  <button type="button" className="btn-primary" aria-haspopup="dialog" onClick={() => openPage({ title: b.title, driveUrl: drive!, page: 1 })}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z" /></svg>
                     اقرأ هنا
                   </button>
-                  <a href={drive} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">
+                  <a href={own ? `pdf/${fileId}.pdf` : drive} {...(own ? { download: `${b.title}.pdf` } : { target: '_blank', rel: 'noopener noreferrer' })} className="btn-ghost text-sm">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
                     تحميل
                   </a>
@@ -259,9 +216,8 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
                 <a href={sourceHref(noor)} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">على مكتبة نور</a>
               )}
               {extras.map((x) => {
-                const p = drivePreview(x.url);
-                return p
-                  ? <button key={x.url} type="button" aria-haspopup="dialog" className="btn-ghost text-sm" onClick={() => openReader({ title: `${b.title}: ${x.label}`, src: p, open: x.url })}>{x.label}</button>
+                return driveId(x.url)
+                  ? <button key={x.url} type="button" aria-haspopup="dialog" className="btn-ghost text-sm" onClick={() => openPage({ title: `${b.title}: ${x.label}`, driveUrl: x.url, page: 1 })}>{x.label}</button>
                   : <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer" className="btn-ghost text-sm">{x.label}</a>;
               })}
               <button type="button" onClick={share} className="btn-ghost text-sm" aria-live="polite">
@@ -295,27 +251,6 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
               </div>
             )}
           </motion.div>
-        </motion.div>
-      )}
-      {reading && (
-        <motion.div key="reader" ref={readerRef} role="dialog" aria-modal="true" aria-label={`قراءة: ${reading.title}`} data-lenis-prevent
-          className="fixed inset-0 z-[90] flex flex-col" style={{ background: 'var(--bg)' }}
-          initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: 0.25 }}>
-          <div className="flex items-center gap-3 border-b px-3 py-2 sm:px-5" style={{ borderColor: 'var(--line)', background: 'var(--card)' }}>
-            <button ref={readerClose} type="button" onClick={closeReader} aria-label="إغلاق القراءة" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border text-lg" style={{ borderColor: 'var(--line)' }}>✕</button>
-            <p className="min-w-0 flex-1 truncate font-display text-base font-bold sm:text-lg" style={{ color: 'var(--accent)' }}>{reading.title}</p>
-            <a href={reading.open} target="_blank" rel="noopener noreferrer" className="btn-ghost shrink-0 px-3 py-1.5 text-sm">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
-              <span className="hidden sm:inline">تحميل</span>
-            </a>
-          </div>
-          <div className="relative flex-1">
-            {!frameReady && (
-              <p className="absolute inset-0 grid place-items-center text-sm muted" aria-live="polite">جارٍ فتح الكتاب…</p>
-            )}
-            <iframe src={reading.src} title={reading.title} allow="fullscreen" className="absolute inset-0 h-full w-full border-0"
-              style={{ opacity: frameReady ? 1 : 0, transition: 'opacity .3s' }} onLoad={() => setFrameReady(true)} />
-          </div>
         </motion.div>
       )}
     </AnimatePresence>,

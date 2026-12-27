@@ -5,7 +5,7 @@ import { lockScroll, unlockScroll } from '../lib/scroll';
 
 const PdfPages = lazy(() => import('./PdfPages'));
 
-/** Full-screen reader opened on an exact page. It has its own history step, so the phone's back button closes it and the search results are still there. */
+/** Full-screen reader: «اقرأ هنا» opens it on page 1, a search hit on its exact page. It has its own history step, so the phone's back button closes it and the search results are still there. */
 export default function PageReader() {
   const [open, setOpen] = useState<(OpenPageDetail & { id: string }) | null>(null);
   const [own, setOwn] = useState<boolean | null>(null); // the PDF is next to the site (null: still checking)
@@ -37,9 +37,10 @@ export default function PageReader() {
     const from = document.activeElement as HTMLElement | null;
     lockScroll();
     btn.current?.focus();
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
-    window.addEventListener('keydown', key);
-    return () => { unlockScroll(); window.removeEventListener('keydown', key); from?.focus?.({ preventScroll: true }); };
+    // first in line, and alone: a book's popup may be open under the reader
+    const key = (e: KeyboardEvent) => { e.stopImmediatePropagation(); if (e.key === 'Escape') closeRef.current(); };
+    window.addEventListener('keydown', key, true);
+    return () => { unlockScroll(); window.removeEventListener('keydown', key, true); from?.focus?.({ preventScroll: true }); };
   }, [isOpen]);
 
   if (!open) return null;
@@ -49,8 +50,14 @@ export default function PageReader() {
         <button ref={btn} type="button" onClick={close} aria-label="إغلاق القراءة" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border text-lg" style={{ borderColor: 'var(--line)' }}>✕</button>
         <p className="min-w-0 flex-1 truncate font-display text-base font-bold sm:text-lg" style={{ color: 'var(--accent)' }}>{open.title}</p>
         <span className="shrink-0 text-sm gold" aria-live="polite">{at ? `ص ${at.n} / ${at.total}` : `ص ${open.page}`}</span>
+        {own !== null && (
+          <a href={own ? `pdf/${open.id}.pdf` : open.driveUrl} {...(own ? { download: `${open.title.replace(/[\\/:*?"<>|]/g, ' ')}.pdf` } : { target: '_blank', rel: 'noopener noreferrer' })}
+            aria-label="تحميل الكتاب" title="تحميل الكتاب" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border" style={{ borderColor: 'var(--line)' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></svg>
+          </a>
+        )}
       </div>
-      {own === false && <p className="px-4 py-2 text-center text-sm muted">هذا الكتاب يُفتح من أوله. انزل إلى صفحة {open.page}.</p>}
+      {own === false && open.page > 1 && <p className="px-4 py-2 text-center text-sm muted">هذا الكتاب يُفتح من أوله. انزل إلى صفحة {open.page}.</p>}
       <div className="relative flex-1">
         <Suspense fallback={null}>
           {own && <PdfPages url={`pdf/${open.id}.pdf`} page={open.page} onPage={(n, total) => setAt({ n, total })} onError={() => { setAt(null); setOwn(false); }} />}
