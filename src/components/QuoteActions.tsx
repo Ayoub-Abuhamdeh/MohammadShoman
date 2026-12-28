@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Quote } from '../data/quotes';
-import { drawQuote, palettes, quoteText } from '../lib/quoteImage';
+import { backdrops, drawQuote, palettes, quoteText } from '../lib/quoteImage';
 import { lockScroll, unlockScroll } from '../lib/scroll';
 
 async function copyText(text: string) {
@@ -37,6 +37,7 @@ export default function QuoteActions({ q }: { q: Quote }) {
 
 function QuoteImage({ q, onClose }: { q: Quote; onClose: () => void }) {
   const [p, setP] = useState(palettes[0]);
+  const [b, setB] = useState(backdrops[0]);
   const [img, setImg] = useState<{ blob: Blob; url: string; file: File } | null>(null);
   const [note, setNote] = useState('');
   const btn = useRef<HTMLButtonElement>(null);
@@ -44,13 +45,13 @@ function QuoteImage({ q, onClose }: { q: Quote; onClose: () => void }) {
 
   useEffect(() => {
     let off = false, url = '';
-    drawQuote(q, p).then((blob) => {
+    drawQuote(q, p, b).then((blob) => {
       if (off) return;
       url = URL.createObjectURL(blob);
       setImg({ blob, url, file: new File([blob], 'faida.png', { type: 'image/png' }) });
     }, () => { if (!off) setNote('تعذّر عمل الصورة'); });
     return () => { off = true; if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); };
-  }, [q, p]);
+  }, [q, p, b]);
 
   useEffect(() => {
     const from = document.activeElement as HTMLElement | null;
@@ -85,6 +86,11 @@ function QuoteImage({ q, onClose }: { q: Quote; onClose: () => void }) {
             <button key={x.id} type="button" aria-label={x.label} aria-pressed={x.id === p.id} onClick={() => setP(x)} className="grid h-11 w-11 place-items-center rounded-full">
               <span className="block h-8 w-8 rounded-full border-2" style={{ background: `linear-gradient(135deg, ${x.from}, ${x.to})`, borderColor: x.id === p.id ? 'var(--gold)' : 'var(--line)', boxShadow: x.id === p.id ? '0 0 0 2px var(--gold)' : 'none' }} />
             </button>
+          ))}
+        </div>
+        <div className="flex justify-center gap-1.5" role="group" aria-label="رسمة الخلفية">
+          {backdrops.map((x) => (
+            <button key={x.id} type="button" aria-pressed={x.id === b.id} onClick={() => setB(x)} className="min-h-11 rounded-full border-2 px-3.5 text-sm" style={{ borderColor: x.id === b.id ? 'var(--gold)' : 'var(--line)', fontWeight: x.id === b.id ? 700 : 400 }}>{x.label}</button>
           ))}
         </div>
         <div className="flex flex-wrap justify-center gap-2">
