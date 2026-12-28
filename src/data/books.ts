@@ -221,7 +221,7 @@ const page3: Row[] = [
   ['الخوف من الله تعالى (الطبعة 1)', 'zuhd'],
   ['صفات الزوجة الصالحة', 'family'],
   ['شرح الأسماء الحسنى لابن سعدي ومعه الطريقة المثلى في إحصاء الأسماء', 'turath'],
-  ['الفوائد المتعلقة بالفتوى للإمام ابن قيم الجوزية', 'turath'],
+  ['الفوائد الفقهية', 'turath'], // on Noor: «الفوائد المتعلقة بالفتوى للإمام ابن قيم الجوزية»; renamed 28 Dec 2026
   ['الفروق عند الإمام ابن قيم الجوزية', 'turath'],
   ['سرير المنايا (النعش)', 'akhira'],
   ['ذم الكسل', 'zuhd'],
@@ -273,8 +273,11 @@ const sunanTitle: LibraryTitle = {
 /** Noor slug of a book that is already listed under another slug -> that slug. Kept so shared links still open. */
 const sameBook: Record<string, string> = { 'الأسباب-المعينة-على-قيام-الليل-pdf': 'تتجافى' };
 
+/** Left out on purpose for now (28 Dec 2026); to show one again, delete it here. */
+const hidden = new Set(['وداع الشهداء', 'قناديل الشهداء']);
+
 export const libraryTitles: LibraryTitle[] = [...fromNoorNew, ...toTitles(page1, 1), ...toTitles(page2, 2), ...toTitles(page3, 3), sunanTitle, ...fromDrive]
-  .filter((t) => !sameBook[t.slug])
+  .filter((t) => !sameBook[t.slug] && !hidden.has(t.title))
   .map((t) => ({ ...t, ...bookInfo[t.title], cover: hdCovers[t.title] ?? t.cover }));
 
 export const bookBySlug = (slug: string) => libraryTitles.find((t) => t.slug === (sameBook[slug] ?? slug));

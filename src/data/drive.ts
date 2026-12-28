@@ -98,7 +98,7 @@ export const driveIds: Record<string, string> = {
   'الفردوس الأعلى': '1gHDKIv5kj3fdPC3iCvQ8O5sMuVy2ZYy4',
   'الخوف من الله تعالى (الطبعة 1)': '1wyiHH1YUWyZno_y4bvfuYRg37vO06su3',
   'الخوف من الله تعالى (الطبعة 3)': '1rCkKx8l0RWFbn1tph7GUIvx8LLSFmDuR',
-  'الفوائد المتعلقة بالفتوى للإمام ابن قيم الجوزية': '16UNcsvrFDOWWe3DvDhTrs-xkPL1OOJzV',
+  'الفوائد الفقهية': '16UNcsvrFDOWWe3DvDhTrs-xkPL1OOJzV',
   'أذكار وأدعية الوباء - كورونا': '1RDaMYqxN3sHpEQg-EcAQUGOCvxxJNU3o',
   'مختصر أذكار وأدعية الوباء - كورونا': '1ZdgcVf7m_EoTeAXVOqnazUg4kSpBv998',
   'تعنيف المتعلل بالتسويف': '1Hz3ra89zzThOzWnmX0PSvr_KtiSnRdQ3',
