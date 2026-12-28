@@ -1,9 +1,20 @@
 // Read from each book's PDF on Drive (13 Dec 2026): page count of the file, and the edition / publisher
 // printed on its copyright page (self-published ones read by OCR; older printed ones checked by eye on the page image).
 // "publisher: المؤلف" = the page says «حقوق الطبع محفوظة للمؤلف».
-export interface BookInfo { pages: number; edition?: string; publisher?: string }
+export interface BookInfo { pages?: number; edition?: string; publisher?: string }
 
 export const bookInfo: Record<string, BookInfo> = {
+  // added 28 Dec 2026 from the copyright pages; page counts not read (the 1448 ones have Noor's count in noorNew.ts)
+  "تعنيف المتعلل بالتسويف": {"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
+  "لا خوف عليهم ولا هم يحزنون": {"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
+  "وجوه الشبه بين الماء ووحي السماء": {"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
+  "حرز الأمان من شر النفس وشر الشيطان": {"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
+  "شرح أذكار الصلاة من التكبير إلى التسليم": {"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
+  "اللهم أعني على ذكرك وشكرك وحسن عبادتك": {"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
+  "أذكار وأدعية الوباء - كورونا": {"edition":"الطبعة الأولى، 1441هـ"},
+  "مختصر أذكار وأدعية الوباء - كورونا": {"edition":"الطبعة الأولى، 1441هـ"},
+  "الفردوس الأعلى": {"edition":"الطبعة الثانية، 1440هـ"},
+  "الخوف من الله تعالى (الطبعة 1)": {"edition":"الطبعة الأولى، 1408هـ / 1988م","publisher":"دار ابن القيم (الدمام)"},
   "وأنذرهم يوم الحسرة": {"pages":78,"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
   "شرح اسم الله اللطيف": {"pages":72,"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
   "الله لا إله إلا هو له الأسماء الحسنى": {"pages":175,"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
@@ -95,7 +106,7 @@ export const bookInfo: Record<string, BookInfo> = {
   "أفراح الروح": {"pages":217,"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
   "استجيبوا لربكم": {"pages":39,"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
   "الإنذار": {"pages":121,"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
-  "تتجافى": {"pages":188,"edition":"الطبعة الأولى، 1444هـ","publisher":"المؤلف"},
+  "تتجافى (الأسباب المعينة على قيام الليل)": {"pages":188,"edition":"الطبعة الأولى، 1444هـ","publisher":"المؤلف"},
   "النوادر الذهبية": {"pages":88,"edition":"الطبعة الأولى، 1429هـ / 2008م","publisher":"دار ابن القيم (الرياض) ودار ابن عفان (القاهرة)"},
   "فقه الحركة والسير": {"pages":108,"edition":"الطبعة الأولى، 1448هـ","publisher":"المؤلف"},
   "نصيحة موجهة إلى طلبة العلم والخطباء والوعاظ وغيرهم": {"pages":3},

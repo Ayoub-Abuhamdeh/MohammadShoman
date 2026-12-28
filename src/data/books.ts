@@ -194,7 +194,7 @@ const page2: Row[] = [
   ['شأن الاستغفار', 'ibadat'],
   ['التمهيد للآخرة (فلأنفسهم يمهدون)', 'akhira'],
   ['عظمة القرآن', 'quran'],
-  ['الأسباب المعينة على قيام الليل', 'ibadat'],
+  ['الأسباب المعينة على قيام الليل', 'ibadat'], // same book as «تتجافى»: listed once, see sameBook
   ['الفوائد والقواعد في تزكية النفس والسلوك', 'zuhd'],
   ['لماذا لا أستطيع ترك المعاصي رغم أنني...', 'zuhd'],
   ['طريق النور (نور على نور)', 'quran'],
@@ -236,8 +236,8 @@ const page3: Row[] = [
   ['أسئلة يوم القيامة', 'akhira'],
   ['اللؤلؤ المصنوع في الأحاديث والآثار التي حكم عليها الإمام النووي في المجموع', 'hadith'],
   ['دعوة الأنام إلى دار السلام', 'akhira'],
-  ['مختصر كتاب الوباء / كورونا', 'family'],
-  ['أذكار وأدعية الوباء كورونا', 'ibadat'],
+  ['مختصر أذكار وأدعية الوباء - كورونا', 'ibadat'],
+  ['أذكار وأدعية الوباء - كورونا', 'ibadat'],
 ];
 
 const toTitles = (rows: Row[], noorPage: 1 | 2 | 3): LibraryTitle[] => {
@@ -252,7 +252,7 @@ const toTitles = (rows: Row[], noorPage: 1 | 2 | 3): LibraryTitle[] => {
 
 // books added from the family's files; some were put on Noor later. The slug stays title-based so shared links keep working
 const fromDrive: LibraryTitle[] = driveOnly.map((d) => ({
-  title: d.title, category: d.category, cover: d.cover, slug: d.title.replace(/[()]/g, '').trim().replace(/\s+/g, '-'),
+  title: d.title, category: d.category, cover: d.cover, slug: d.slug ?? d.title.replace(/[()]/g, '').trim().replace(/\s+/g, '-'),
   driveUrl: driveFile(d.id),
   ...(d.noor ? { noorUrl: NOOR_EBOOK + d.noor, sourceId: 'S1' } : {}),
   extras: d.shorts.length ? d.shorts.map((s) => ({ label: s.label, url: driveFile(s.id) })) : undefined,
@@ -261,6 +261,7 @@ const fromDrive: LibraryTitle[] = driveOnly.map((d) => ({
 const fromNoorNew: LibraryTitle[] = noorNew.map((n) => ({
   title: n.title, category: n.category, noorUrl: NOOR_EBOOK + n.slug, slug: n.slug,
   cover: `${NOOR_COVER}covers_cache_jpg/${n.cover}.jpg.jpg`, pages: n.pages, sourceId: 'S1',
+  driveUrl: driveIds[n.title] ? driveFile(driveIds[n.title]) : undefined,
 }));
 
 // on the shelf but not on Noor: listed too so the full list (and «قائمتي») has every book; the popup shows the shelf details
@@ -269,8 +270,14 @@ const sunanTitle: LibraryTitle = {
   slug: 'أحاديث-السنن-الأربعة-الموضوعة', driveUrl: driveFile(SUNAN_DRIVE_ID), sourceId: 'S4',
 };
 
+/** Noor slug of a book that is already listed under another slug -> that slug. Kept so shared links still open. */
+const sameBook: Record<string, string> = { 'الأسباب-المعينة-على-قيام-الليل-pdf': 'تتجافى' };
+
 export const libraryTitles: LibraryTitle[] = [...fromNoorNew, ...toTitles(page1, 1), ...toTitles(page2, 2), ...toTitles(page3, 3), sunanTitle, ...fromDrive]
+  .filter((t) => !sameBook[t.slug])
   .map((t) => ({ ...t, ...bookInfo[t.title], cover: hdCovers[t.title] ?? t.cover }));
+
+export const bookBySlug = (slug: string) => libraryTitles.find((t) => t.slug === (sameBook[slug] ?? slug));
 
 // Featured books take the real cover and Drive file of the same title in the library, when it is there.
 for (const b of featuredBooks) {

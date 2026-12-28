@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { categories, categoryById, libraryTitles, type CategoryId, type LibraryTitle } from '../data/books';
+import { bookBySlug, categories, categoryById, libraryTitles, type CategoryId, type LibraryTitle } from '../data/books';
 import { useReducedMotion } from '../lib/hooks';
 import BookCover from './BookCover';
 import BookModal from './BookModal';
@@ -61,7 +61,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   const landed = useCallback(() => { setHandoff(false); setOpening(null); }, []);
   const close = useCallback(() => { setModal(null); closeBook(); }, []);
   // a shared link (#book=<slug>) opens its book; the back button closes it
-  useBookRoute((k) => libraryTitles.find((t) => t.slug === k) ?? null, (t) => {
+  useBookRoute((k) => bookBySlug(k) ?? null, (t) => {
     if (!t) { setModal(null); return; }
     setOpening(null); setHandoff(false); setModal(t);
   });
@@ -71,7 +71,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   useEffect(() => {
     const on = (e: Event) => {
       const { slug, rect } = (e as CustomEvent<OpenBookDetail>).detail;
-      const t = libraryTitles.find((x) => x.slug === slug);
+      const t = bookBySlug(slug);
       if (t) openRef.current(t, rect);
     };
     window.addEventListener(OPEN_BOOK, on);

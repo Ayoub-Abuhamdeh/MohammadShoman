@@ -94,21 +94,36 @@ export const driveIds: Record<string, string> = {
   'أسئلة يوم القيامة': '1q7vrO5jmk2jqQjkYX6mqtCF0bfFRSHB0',
   'اللؤلؤ المصنوع في الأحاديث والآثار التي حكم عليها الإمام النووي في المجموع': '1x_l65gkibejNFpgxsyVHhuFZGtHl3N4t',
   'دعوة الأنام إلى دار السلام': '1lz_-Hcba8sIYrulOAN4FU-iEnVGLhCik',
+  // added 28 Dec 2026
+  'الفردوس الأعلى': '1gHDKIv5kj3fdPC3iCvQ8O5sMuVy2ZYy4',
+  'الخوف من الله تعالى (الطبعة 1)': '1wyiHH1YUWyZno_y4bvfuYRg37vO06su3',
+  'الخوف من الله تعالى (الطبعة 3)': '1rCkKx8l0RWFbn1tph7GUIvx8LLSFmDuR',
+  'الفوائد المتعلقة بالفتوى للإمام ابن قيم الجوزية': '16UNcsvrFDOWWe3DvDhTrs-xkPL1OOJzV',
+  'أذكار وأدعية الوباء - كورونا': '1RDaMYqxN3sHpEQg-EcAQUGOCvxxJNU3o',
+  'مختصر أذكار وأدعية الوباء - كورونا': '1ZdgcVf7m_EoTeAXVOqnazUg4kSpBv998',
+  'تعنيف المتعلل بالتسويف': '1Hz3ra89zzThOzWnmX0PSvr_KtiSnRdQ3',
+  'لا خوف عليهم ولا هم يحزنون': '10SGyBWzi1p2ggJ_slZNiTvrwEtK05gJa',
+  'وجوه الشبه بين الماء ووحي السماء': '1s326N_PntTeajI9AqzLI1gIihBwaPgex',
+  'حرز الأمان من شر النفس وشر الشيطان': '1rJ0mjKhFw-4tDTHX6CKEOm9vMN0hjIzo',
+  'شرح أذكار الصلاة من التكبير إلى التسليم': '11SqX0yG9SsB9o08_Vd6GMavenCDoh_YJ',
+  'اللهم أعني على ذكرك وشكرك وحسن عبادتك': '16jb569zMrppONNb2F0lu8HkXye1cFObP',
 };
 
 /** Extra files that belong to a book already on the site (a chapter on its own, a short version). */
 export const driveExtras: Record<string, { label: string; id: string }[]> = {
   'أسباب الثبات على الدين': [{ label: 'فصل: توقي الفتن', id: '14NgrELYQjs9cKS_M_XjMFJkskMw2_-wm' }],
+  'شرح الأسماء الحسنى لابن سعدي ومعه الطريقة المثلى في إحصاء الأسماء': [{ label: 'شرح الأسماء الحسنى لابن سعدي وحده', id: '182S6QtTHfPqwowCACO1bgx-Um0VawuAt' }],
 };
 
 export const SUNAN_DRIVE_ID = '1QjbAfntG2L4_BfNY7CJ3H8RLhs1CmNwb';
 
 /** Books added from the Drive. `noor` = Noor slug, for those the Sheikh later put on Noor (read 25 Dec 2026). Category inferred from the title only. No cover image in the Drive -> drawn cover. */
-export const driveOnly: { title: string; category: CategoryId; id: string; noor?: string; cover?: string; shorts: { label: string; id: string }[] }[] = [
+export const driveOnly: { title: string; category: CategoryId; id: string; slug?: string; noor?: string; cover?: string; shorts: { label: string; id: string }[] }[] = [
   { title: 'أفراح الروح', category: 'zuhd', id: '1-gs7I1NzXUca6tskBb6RQYSFHhBEKG2P', noor: 'أفراح-الروح-pdf', cover: 'covers/d-01.jpg', shorts: [{ label: 'مختصر أفراح الروح', id: '1ZAYFjQ4QJwEPY382TnsXciJU5sG1IvOy' }] },
   { title: 'استجيبوا لربكم', category: 'quran', id: '1VcFbve8DOMgVckea9ztz1FVNbjhKkCWu', noor: 'استجيبوا-لربكم-pdf', cover: 'covers/d-02.jpg', shorts: [] },
   { title: 'الإنذار', category: 'akhira', id: '1ZBNfvySwxt6QpJ0Y2A-ZhcXCrQnA8esw', noor: 'الإنذار-pdf', cover: 'covers/d-03.jpg', shorts: [] },
-  { title: 'تتجافى', category: 'ibadat', id: '1xrEmflU2o_7fRckv1TSvDZXggpvusoRg', cover: 'covers/d-04.webp', shorts: [] },
+  // one book with two names (both are on its title page); on Noor it has the second name
+  { title: 'تتجافى (الأسباب المعينة على قيام الليل)', slug: 'تتجافى', category: 'ibadat', id: '1xrEmflU2o_7fRckv1TSvDZXggpvusoRg', noor: 'الأسباب-المعينة-على-قيام-الليل-pdf', cover: 'covers/d-04.webp', shorts: [] },
   { title: 'النوادر الذهبية', category: 'zuhd', id: '1NwoHUxmcbhC9UroQE1DZ76WOoUGJZhAT', cover: 'covers/d-05.jpg', shorts: [] },
   { title: 'فقه الحركة والسير', category: 'zuhd', id: '1aFrmqg1_9P28AQSMNffOQ_PGQuRDans5', noor: 'فقه-الحركة-والسير-في-طلب-الدنيا-والآخرة-pdf', cover: 'covers/d-06.jpg', shorts: [] },
   { title: 'نصيحة موجهة إلى طلبة العلم والخطباء والوعاظ وغيرهم', category: 'family', id: '1eekrc5wW_bNuZccnV5jsbCNCU0JAFbA2', shorts: [] },

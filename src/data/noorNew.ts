@@ -1,5 +1,5 @@
 // Books the Sheikh added to Noor on 19-20 Dec 2026, read from each book's Noor page on 25 Dec 2026 (page count too).
-// Not in the family's Drive yet. Covers load from Noor; if one fails, BookCover draws its own.
+// Their PDF ids are in drive.ts since 28 Dec 2026. Covers load from Noor; if one fails, BookCover draws its own.
 // Category inferred from the title and Noor's description.
 import type { CategoryId } from './books';
 
