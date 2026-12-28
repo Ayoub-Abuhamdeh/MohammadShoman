@@ -1,3 +1,4 @@
+import { toEastern } from './arabic';
 import * as THREE from 'three';
 import { drawStarCross } from './geometry';
 
@@ -26,6 +27,7 @@ function star(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) 
 
 /** Arabic text is drawn on a 2D canvas (browser does the shaping) and used as a texture. */
 export function makeCoverTexture(title: string, color: string, category: string): THREE.CanvasTexture {
+  title = toEastern(title);
   const W = 486, H = 720; // same 0.675 shape as the 3D cover
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -83,7 +85,7 @@ export function makeSpineTexture(title: string, color: string): THREE.CanvasText
   ctx.fillStyle = '#F5EFE0';
   let size = 40;
   ctx.font = `700 ${size}px "Aref Ruqaa", serif`;
-  let t = title;
+  let t = toEastern(title);
   while (ctx.measureText(t).width > H - 140 && size > 22) { size -= 2; ctx.font = `700 ${size}px "Aref Ruqaa", serif`; }
   if (ctx.measureText(t).width > H - 140) { while (ctx.measureText(t + '…').width > H - 140) t = t.slice(0, -1); t += '…'; }
   ctx.fillText(t, 0, 0);

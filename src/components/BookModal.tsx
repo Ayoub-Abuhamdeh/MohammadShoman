@@ -5,6 +5,7 @@ import { categoryById, featuredBooks, type FeaturedBook, type LibraryTitle } fro
 import { sourceById, sourceHref } from '../data/sources';
 import { bookYear, gregorianOf } from '../data/bookYears';
 import { lockScroll, unlockScroll } from '../lib/scroll';
+import { toEastern } from '../lib/arabic';
 import BookCover from './BookCover';
 import { bookUrl } from '../lib/bookLink';
 import { driveId, hostedPdfs, openPage } from '../lib/pageLink';
@@ -91,7 +92,7 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
   const share = async () => {
     if (!book) return;
     const url = bookUrl(linkKey);
-    const title = `${book.title} | محمد شومان الرملي`;
+    const title = toEastern(`${book.title} | محمد شومان الرملي`);
     if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
       try { await navigator.share({ title, url }); } catch { /* closed the share menu */ }
       return;

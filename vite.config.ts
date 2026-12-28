@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { featuredBooks, libraryTitles } from './src/data/books';
@@ -145,7 +146,9 @@ self.addEventListener('fetch', (e) => {
 // base './' so the build works on GitHub Pages sub-paths as well as Netlify / Vercel.
 export default defineConfig({
   base: './',
-  plugins: [react(), seo(), offline()],
+  // JSX goes through src/lib/jsx, which shows every number in Arabic numerals
+  resolve: { alias: { '@arabic-jsx': fileURLToPath(new URL('./src/lib/jsx', import.meta.url)) } },
+  plugins: [react({ jsxImportSource: '@arabic-jsx' }), seo(), offline()],
   build: {
     chunkSizeWarningLimit: 1200,
     rollupOptions: {

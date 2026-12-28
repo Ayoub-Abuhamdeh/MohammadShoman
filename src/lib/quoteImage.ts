@@ -1,4 +1,5 @@
 import type { Quote } from '../data/quotes';
+import { toEastern } from './arabic';
 import { starCrossPath, starPoints, starPolygon } from './geometry';
 
 /** A فائدة as a coloured picture (1080×1350, the tall size for WhatsApp / Facebook / Instagram), drawn in the browser. */
@@ -15,7 +16,7 @@ const W = 1080, H = 1350;
 const NASKH = '"Noto Naskh Arabic", "NaskhFallback", serif';
 const RUQAA = '"Aref Ruqaa", "RuqaaFallback", serif';
 
-export const quoteText = (q: Quote) => `«${q.text}»\n\nمن كتاب «${q.book.title}»، ص ${q.page}\nمحمد شومان الرملي`;
+export const quoteText = (q: Quote) => toEastern(`«${q.text}»\n\nمن كتاب «${q.book.title}»، ص ${q.page}\nمحمد شومان الرملي`);
 
 function wrap(c: CanvasRenderingContext2D, text: string, width: number): string[] {
   const lines: string[] = [];
@@ -143,7 +144,7 @@ export async function drawQuote(q: Quote, p: Palette, b: Backdrop = backdrops[0]
 
   // the book: 52px here looks as large as 62px in the name's font. When one line is too narrow, the page number
   // goes under the title; a title too long even for that is split into two even lines. The rule above moves up.
-  const title = `من كتاب «${q.book.title}»،`, page = `ص ${q.page}`;
+  const title = toEastern(`من كتاب «${q.book.title}»،`), page = toEastern(`ص ${q.page}`);
   let bookSize = 52, book: string[] = [];
   for (; bookSize > 30; bookSize -= 2) {
     c.font = `700 ${bookSize}px ${NASKH}`;
@@ -161,7 +162,7 @@ export async function drawQuote(q: Quote, p: Palette, b: Backdrop = backdrops[0]
   const bookLh = bookSize * 1.4, up = (book.length - 1) * bookLh;
 
   // the passage: the biggest size that fits between the two rules
-  const top = 320, bottom = 1000 - up, body = `«${q.text}»`;
+  const top = 320, bottom = 1000 - up, body = toEastern(`«${q.text}»`);
   let size = 72, lines: string[] = [];
   for (; size > 30; size -= 2) {
     c.font = `700 ${size}px ${NASKH}`;

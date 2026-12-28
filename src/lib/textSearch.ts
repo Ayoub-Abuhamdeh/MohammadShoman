@@ -3,11 +3,13 @@
  * Loaded only when someone searches. Each page's text has no tashkeel, so the 1:1 letter folding below
  * keeps positions the same and the match can be cut out of the original text for the snippet.
  */
+import { latinDigit } from './arabic';
+
 export interface TextBook { s: string; p: string[] }
 interface Loaded { books: TextBook[]; folded: string[][] }
 
 /** One letter in, one letter out (so positions stay the same). */
-const fold = (s: string) => s.replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+const fold = (s: string) => s.replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[٠-٩]/g, latinDigit);
 const STRIP = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
 export const foldQuery = (q: string) => fold(q.replace(STRIP, '')).replace(/\s+/g, ' ').trim();
 
