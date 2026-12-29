@@ -11,7 +11,7 @@ export default {
         ink: '#1B1B1B',
       },
       fontFamily: {
-        display: ['"Reem Kufi"', 'KufiFallback', 'sans-serif'],
+        display: ['"Aref Ruqaa"', 'RuqaaFallback', 'serif'],
         callig: ['"Aref Ruqaa"', 'RuqaaFallback', 'serif'],
         body: ['"Noto Naskh Arabic"', 'NaskhFallback', 'serif'],
       },

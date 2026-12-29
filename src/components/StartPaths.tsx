@@ -11,7 +11,7 @@ export default function StartPaths() {
   const path = readingPaths.find((p) => p.id === id)!;
 
   return (
-    <section aria-labelledby="paths-title" className="section pt-0">
+    <section aria-labelledby="paths-title" className="section !pt-6">
       <h3 id="paths-title" className="mb-2 font-display text-2xl font-bold gold">من أين أبدأ؟</h3>
       <p className="mb-5 muted">اختر موضوعاً، ثم ابدأ بالكتاب الأول.</p>
 

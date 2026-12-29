@@ -167,7 +167,7 @@ export default function BookshelfCanvas({ active, hoveredId, selectedId, onHover
   const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   useEffect(() => {
     let alive = true;
-    Promise.all([document.fonts.load('700 48px "Aref Ruqaa"'), document.fonts.load('400 28px "Aref Ruqaa"'), document.fonts.load('500 22px "Reem Kufi"')])
+    Promise.all([document.fonts.load('700 48px "Aref Ruqaa"'), document.fonts.load('400 28px "Aref Ruqaa"')])
       .catch(() => null)
       .finally(() => alive && setFontsReady(true));
     return () => { alive = false; document.body.style.cursor = ''; };

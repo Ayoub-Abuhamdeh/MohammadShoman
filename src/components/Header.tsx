@@ -33,10 +33,11 @@ function InstallButton() {
 }
 
 const links = [
-  { href: '#timeline', label: 'رحلة العمر' },
   { href: '#bookshelf', label: 'المكتبة' },
-  { href: '#tree', label: 'الشيوخ والتلاميذ' },
   { href: '#fields', label: 'مجالات التأليف' },
+  { href: '#about', label: 'عن الشيخ' },
+  { href: '#timeline', label: 'رحلة العمر' },
+  { href: '#tree', label: 'الشيوخ والتلاميذ' },
   { href: '#sources', label: 'المصادر' },
 ];
 

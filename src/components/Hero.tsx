@@ -26,7 +26,8 @@ function Counter({ value, prefix, start }: { value: number; prefix: string; star
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [start, value, from, reduce]);
-  return <span>{prefix}{value >= 10000 ? n.toLocaleString('en-US') : n}</span>;
+  // the display font draws «+» and the thousands mark like letters: long numbers use the text font
+  return <span className={value >= 10000 ? 'font-body' : undefined}>{prefix}{value >= 10000 ? n.toLocaleString('en-US') : n}</span>;
 }
 
 function Lattice() {
@@ -52,18 +53,21 @@ export default function Hero() {
   const reduce = useReducedMotion();
   const [drawn, setDrawn] = useState(false);
 
-  useEffect(() => { const t = setTimeout(() => setDrawn(true), 150); return () => clearTimeout(t); }, []);
+  const [secRef, seen] = useInView<HTMLElement>();
+
+  // the arch and the name are drawn when the visitor reaches them, at the end of the page
+  useEffect(() => { if (!seen) return; const t = setTimeout(() => setDrawn(true), 150); return () => clearTimeout(t); }, [seen]);
 
   useEffect(() => {
     if (reduce) return;
     const on = () => {
-      const y = window.scrollY;
+      const y = Math.max(0, -(secRef.current?.getBoundingClientRect().top ?? 0));
       if (bg.current) bg.current.style.transform = `translateY(${y * 0.25}px)`;
       if (rose.current) rose.current.style.transform = `translate(-50%, calc(-50% + ${y * 0.4}px)) rotate(${y * 0.05}deg) scale(${1 + y * 0.0003})`;
     };
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
-  }, [reduce]);
+  }, [reduce, secRef]);
 
   const info = [
     { k: 'وُلد في', v: `عمّان، ${profile.birth.gregorian}`, s: `(${profile.birth.hijri})`, ids: ['S1'] },
@@ -72,7 +76,7 @@ export default function Hero() {
   ];
 
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative flex min-h-screen items-center overflow-hidden pt-20">
+    <section ref={secRef} id="about" aria-labelledby="hero-title" className="relative flex min-h-screen items-center overflow-hidden pt-20">
       <div ref={bg} className="absolute -inset-20 will-change-transform"><Lattice /></div>
       <StarDust />
       <Lanterns />
@@ -89,18 +93,18 @@ export default function Hero() {
         </div>
 
         <div className="relative pt-10">
-          <motion.h1 id="hero-title" initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.4, duration: 1 }}
+          <motion.h1 id="hero-title" initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }} animate={seen ? { opacity: 1, y: 0, filter: 'blur(0px)' } : undefined} transition={{ delay: 0.2, duration: 1 }}
             className="font-callig gold-shimmer text-5xl font-bold sm:text-7xl md:text-8xl" style={{ lineHeight: 1.5 }}>
             {profile.name}
           </motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-2 font-display text-xl md:text-2xl muted">
+          <motion.p initial={{ opacity: 0 }} animate={seen ? { opacity: 1 } : undefined} transition={{ delay: 0.5 }} className="mt-2 font-display text-xl md:text-2xl muted">
             {profile.tagline}
           </motion.p>
         </div>
 
         <div className="relative mx-auto mt-8 grid max-w-4xl gap-2 sm:mt-12 sm:grid-cols-3 sm:gap-4">
           {info.map((c, i) => (
-            <motion.div key={c.k} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1 + i * 0.15 }}
+            <motion.div key={c.k} initial={{ opacity: 0, y: 24 }} animate={seen ? { opacity: 1, y: 0 } : undefined} transition={{ delay: 0.6 + i * 0.15 }}
               whileHover={{ y: -4 }}
               className="card relative overflow-hidden px-4 py-2.5 text-center backdrop-blur-sm max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 max-sm:pe-24 max-sm:text-start sm:p-5" style={{ background: 'var(--card)' }}>
               <svg viewBox="-20 -20 40 40" className="absolute -start-4 -top-4 h-16 w-16 opacity-20 spin-mid" aria-hidden="true">
@@ -108,7 +112,7 @@ export default function Hero() {
               </svg>
               <span className="absolute end-3 top-3"><SourceTip ids={c.ids} align="end" /></span>
               <p className="text-sm muted">{c.k}</p>
-              <p className="font-display text-base font-bold sm:text-xl">{c.v}</p>
+              <p className="font-display text-lg font-bold sm:text-2xl">{c.v}</p>
               {c.s && <p className="text-sm muted">{c.s}</p>}
             </motion.div>
           ))}

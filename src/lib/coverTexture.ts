@@ -62,7 +62,7 @@ export function makeCoverTexture(title: string, color: string, category: string)
   ctx.font = '400 28px "Aref Ruqaa", serif';
   ctx.fillText('محمد شومان الرملي', W / 2, H - 120);
   ctx.globalAlpha = 0.8;
-  ctx.font = '500 22px "Reem Kufi", sans-serif';
+  ctx.font = '400 24px "Aref Ruqaa", serif';
   ctx.fillText(category, W / 2, H - 80);
 
   const tex = new THREE.CanvasTexture(c);

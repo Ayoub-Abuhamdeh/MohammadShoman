@@ -3,7 +3,6 @@
 @tailwind utilities;
 
 /* Size-adjusted local fallbacks to limit layout shift while web fonts swap in. */
-@font-face { font-family: 'KufiFallback'; src: local('Segoe UI'), local('Tahoma'), local('Arial'); size-adjust: 104%; }
 @font-face { font-family: 'RuqaaFallback'; src: local('Times New Roman'), local('Arial'); size-adjust: 112%; ascent-override: 100%; descent-override: 50%; }
 @font-face { font-family: 'NaskhFallback'; src: local('Noto Naskh Arabic'), local('Traditional Arabic'), local('Times New Roman'); size-adjust: 106%; }
 
@@ -52,13 +51,13 @@ body::before {
 .dark body::before { opacity: 0.05; }
 #root { position: relative; z-index: 1; }
 
-h1, h2, h3, .font-display { font-family: 'Reem Kufi', KufiFallback, sans-serif; line-height: 1.5; }
-.font-callig { font-family: 'Aref Ruqaa', RuqaaFallback, serif; line-height: 1.6; }
+/* one display font everywhere: the one the Sheikh's name is written in */
+h1, h2, h3, .font-display, .font-callig { font-family: 'Aref Ruqaa', RuqaaFallback, serif; line-height: 1.6; }
 
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 
 .section { @apply relative mx-auto max-w-6xl px-5 py-20 md:py-28; }
-.section-title { @apply font-display text-3xl md:text-5xl font-bold mb-3; color: var(--accent); }
+.section-title { @apply font-display text-3xl leading-[1.6] md:text-5xl md:leading-[1.6] font-bold mb-3; color: var(--accent); }
 .section-sub { color: var(--muted); @apply mb-10 max-w-2xl; }
 .card { background: var(--card); border: 1px solid var(--line); @apply rounded-2xl; }
 .gold { color: var(--gold-text); }
@@ -158,7 +157,7 @@ h1, h2, h3, .font-display { font-family: 'Reem Kufi', KufiFallback, sans-serif; 
   #print-list h1 { font-family: 'Aref Ruqaa', serif; font-size: 22pt; color: #1F3A2E; margin: 0; }
   #print-list .pl-head p { margin: 2pt 0 0; font-size: 9.5pt; color: #555; }
   #print-list .pl-cat { break-inside: auto; margin-top: 8pt; }
-  #print-list h2 { font-family: 'Reem Kufi', sans-serif; font-size: 13pt; color: #1F3A2E; border-bottom: 1px solid #ddd; padding-bottom: 2pt; margin: 0 0 4pt; break-after: avoid; }
+  #print-list h2 { font-family: 'Aref Ruqaa', serif; font-size: 13pt; color: #1F3A2E; border-bottom: 1px solid #ddd; padding-bottom: 2pt; margin: 0 0 4pt; break-after: avoid; }
   #print-list h2 span { font-size: 10pt; color: #7A5C14; }
   #print-list ol { columns: 2; column-gap: 18pt; margin: 0; padding-inline-start: 22pt; }
   #print-list li { break-inside: avoid; margin-bottom: 1.5pt; }

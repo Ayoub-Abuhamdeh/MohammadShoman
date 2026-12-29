@@ -5,7 +5,7 @@ import { bookCount } from '../data/stats';
 import { normalizeArabic } from '../lib/arabic';
 import { openBookFrom } from '../lib/bookLink';
 import { CLOSE_SEARCH } from '../lib/back';
-import { lockScroll, OPEN_SEARCH, scrollToTarget, ScrollTrigger, unlockScroll } from '../lib/scroll';
+import { lockScroll, OPEN_SEARCH, scrollToTarget, unlockScroll } from '../lib/scroll';
 import TextSearch from './TextSearch';
 
 const PAGE = 8;
@@ -84,17 +84,6 @@ export default function SearchSection() {
       el.style.transform = ''; el.style.paddingBottom = '';
     };
   }, [full]);
-
-  // results push the page down: the pinned timeline below must measure its place again
-  useEffect(() => {
-    let id = 0;
-    const ro = new ResizeObserver(() => {
-      clearTimeout(id);
-      id = window.setTimeout(() => { if (ScrollTrigger.getAll().length) ScrollTrigger.refresh(); }, 200);
-    });
-    ro.observe(secRef.current!);
-    return () => { ro.disconnect(); clearTimeout(id); };
-  }, []);
 
   const nq = normalizeArabic(q);
   const list = useMemo(() => {

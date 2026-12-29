@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CategoryId } from './data/books';
 import { initSmoothScroll, scrollToTarget, ScrollTrigger } from './lib/scroll';
 import IntroLoader from './components/IntroLoader';
@@ -36,6 +36,18 @@ export default function App() {
 
   useEffect(() => initBackButton(), []);
 
+  // search results, filters and «show more» change the height above the pinned timeline: it must measure its place again
+  const books = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let id = 0;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(id);
+      id = window.setTimeout(() => { if (ScrollTrigger.getAll().length) ScrollTrigger.refresh(); }, 200);
+    });
+    ro.observe(books.current!);
+    return () => { ro.disconnect(); clearTimeout(id); };
+  }, []);
+
   const pick = useCallback((id: CategoryId) => {
     setFilter(id);
     requestAnimationFrame(() => scrollToTarget('#library'));
@@ -50,23 +62,26 @@ export default function App() {
       <WelcomeQuote />
       <Header />
       <main id="main">
+        {/* the books come first; the introduction of the Sheikh closes the page */}
+        <div ref={books}>
+          <Bookshelf />
+          <SearchSection />
+          <StartPaths />
+          <Library filter={filter} setFilter={setFilter} />
+          <Divider />
+          <DailyQuote />
+          <Fields onPick={pick} />
+          <Divider />
+          <Publishers />
+          <Divider />
+        </div>
         <Hero />
-        <SearchSection />
-        <DailyQuote />
-        <Divider />
-        <Style />
         <Divider />
         <Timeline />
         <Divider />
-        <Bookshelf />
-        <StartPaths />
-        <Library filter={filter} setFilter={setFilter} />
+        <Style />
         <Divider />
         <KnowledgeTree />
-        <Divider />
-        <Fields onPick={pick} />
-        <Divider />
-        <Publishers />
         <Divider />
         <Sources />
       </main>

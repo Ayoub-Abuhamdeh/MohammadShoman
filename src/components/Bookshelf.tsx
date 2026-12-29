@@ -7,6 +7,7 @@ import BookOpener, { type OpenFrom } from './BookOpener';
 import { bookRect, closeBook, pushBook, replaceBook, useBookRoute } from '../lib/bookLink';
 import BookCover from './BookCover';
 import { SectionTitle } from './Ornaments';
+import { INTRO_DONE } from './IntroLoader';
 
 const BookshelfCanvas = lazy(() => import('./BookshelfCanvas'));
 
@@ -32,14 +33,23 @@ export default function Bookshelf() {
   const [ref, near] = useInView<HTMLDivElement>('600px');
   // draw the 3D shelf only while it is on screen (it is heavy on phones and slowed scrolling everywhere below it)
   const [secRef, onScreen] = useInView<HTMLElement>('150px', false);
+  // the shelf is the first section: do not build it while the opening screen is still playing
+  const [introDone, setIntroDone] = useState(() => !!(window as Window & { __introDone?: boolean }).__introDone);
+  useEffect(() => {
+    if (introDone) return;
+    const on = () => setIntroDone(true);
+    if ((window as Window & { __introDone?: boolean }).__introDone) { on(); return; }
+    window.addEventListener(INTRO_DONE, on, { once: true });
+    return () => window.removeEventListener(INTRO_DONE, on);
+  }, [introDone]);
   // build it when the browser is idle, not in the middle of a scroll
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!near || ready) return;
+    if (!near || !introDone || ready) return;
     const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     if (w.requestIdleCallback) { const id = w.requestIdleCallback(() => setReady(true), { timeout: 1500 }); return () => w.cancelIdleCallback?.(id); }
     const t = setTimeout(() => setReady(true), 300); return () => clearTimeout(t);
-  }, [near, ready]);
+  }, [near, introDone, ready]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [modalId, setModalId] = useState<string | null>(null);
   // the same "open book" moment as the full list: the book lifts, opens, then flies into the popup
