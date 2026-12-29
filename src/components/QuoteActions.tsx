@@ -4,7 +4,7 @@ import type { Quote } from '../data/quotes';
 import { backdrops, drawQuote, palettes, quoteText } from '../lib/quoteImage';
 import { lockScroll, unlockScroll } from '../lib/scroll';
 
-async function copyText(text: string) {
+export async function copyText(text: string) {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* older phones: below */ }
   const t = document.createElement('textarea');
   t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';

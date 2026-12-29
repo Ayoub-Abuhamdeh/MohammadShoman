@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { OPEN_SEARCH, scrollToTarget } from '../lib/scroll';
 import { promptInstall, useInstall } from '../lib/install';
+import { copyText } from './QuoteActions';
 
 /** «ثبّت التطبيق»: shown only when the browser can install the site, or on iPhone / iPad with how-to. */
 function InstallButton() {
@@ -28,6 +29,30 @@ function InstallButton() {
           في Safari، ثم اختر «إضافة إلى الشاشة الرئيسية».
         </p>
       )}
+    </div>
+  );
+}
+
+const SITE_URL = 'https://ayoub-abuhamdeh.github.io/MohammadShoman/'; // same as the canonical link in index.html
+
+/** Shares the site itself: the phone's own share menu where there is one, otherwise copies the link. */
+function ShareButton() {
+  const [note, setNote] = useState('');
+  useEffect(() => { if (!note) return; const t = setTimeout(() => setNote(''), 2200); return () => clearTimeout(t); }, [note]);
+  const share = async () => {
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: document.title, url: SITE_URL }); } catch { /* closed the share menu */ }
+      return;
+    }
+    if (await copyText(SITE_URL)) setNote('تم نسخ رابط التطبيق');
+    else window.prompt('انسخ رابط التطبيق:', SITE_URL);
+  };
+  return (
+    <div className="relative shrink-0">
+      <button type="button" onClick={share} aria-label="شارك التطبيق" title="شارك التطبيق" className="grid h-11 w-11 place-items-center rounded-full border" style={{ borderColor: 'var(--line)' }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="18" cy="5" r="2.8" /><circle cx="6" cy="12" r="2.8" /><circle cx="18" cy="19" r="2.8" /><path d="M8.5 10.6l7-4.1M8.5 13.4l7 4.1" /></svg>
+      </button>
+      <span role="status">{note && <span className="card absolute end-0 top-full mt-2 whitespace-nowrap px-3 py-2 text-sm shadow-xl">{note}</span>}</span>
     </div>
   );
 }
@@ -88,6 +113,7 @@ export default function Header() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
           )}
         </button>
+        <ShareButton />
         </div>
       </nav>
     </header>
