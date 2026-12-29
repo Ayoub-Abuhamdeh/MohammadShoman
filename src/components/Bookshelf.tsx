@@ -80,7 +80,7 @@ export default function Bookshelf() {
   const book = featuredBooks.find((b) => b.id === modalId) ?? null;
 
   return (
-    <section ref={secRef} id="bookshelf" aria-labelledby="shelf-title" className="section">
+    <section ref={secRef} id="bookshelf" aria-labelledby="shelf-title" className="section !pt-8 md:!pt-12">
       <SectionTitle id="shelf-title" title="المكتبة"
         sub={<>كتب مختارة ذات بيانات كاملة. {use3D ? 'مرّر المؤشر على كتاب ثم اضغط لفتحه.' : 'اضغط على كتاب لعرض تفاصيله.'}</>} />
 

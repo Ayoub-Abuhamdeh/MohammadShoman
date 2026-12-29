@@ -5,10 +5,7 @@ import { bookCount } from '../data/stats';
 import { useInView, useReducedMotion } from '../lib/hooks';
 import { scrollToTarget } from '../lib/scroll';
 import SourceTip from './SourceTip';
-import { Arch, Lanterns, Rosette, StarDust, starPoints } from './Ornaments';
-import { starCrossPath } from '../lib/geometry';
-
-const LATTICE = starCrossPath(9, 9, 100, -50, -50, { inner: true, diamonds: true });
+import { Arch, Lanterns, Lattice, Rosette, StarDust, starPoints } from './Ornaments';
 
 function Counter({ value, prefix, start }: { value: number; prefix: string; start: boolean }) {
   const reduce = useReducedMotion();
@@ -28,22 +25,6 @@ function Counter({ value, prefix, start }: { value: number; prefix: string; star
   }, [start, value, from, reduce]);
   // the display font draws «+» and the thousands mark like letters: long numbers use the text font
   return <span className={value >= 10000 ? 'font-body' : undefined}>{prefix}{value >= 10000 ? n.toLocaleString('en-US') : n}</span>;
-}
-
-function Lattice() {
-  // faint girih lattice behind everything
-  return (
-    <svg aria-hidden="true" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800">
-      <defs>
-        <radialGradient id="heroFade" cx="50%" cy="45%" r="60%">
-          <stop offset="0" stopColor="white" stopOpacity="0.05" />
-          <stop offset="1" stopColor="white" stopOpacity="1" />
-        </radialGradient>
-        <mask id="heroMask"><rect width="800" height="800" fill="url(#heroFade)" /></mask>
-      </defs>
-      <path d={LATTICE} fill="none" stroke="var(--gold)" strokeWidth="0.7" strokeLinejoin="miter" mask="url(#heroMask)" opacity="0.3" />
-    </svg>
-  );
 }
 
 export default function Hero() {

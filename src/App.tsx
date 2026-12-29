@@ -62,10 +62,10 @@ export default function App() {
       <WelcomeQuote />
       <Header />
       <main id="main">
-        {/* the books come first; the introduction of the Sheikh closes the page */}
+        {/* the search opens the page, then the books; the introduction of the Sheikh closes the page */}
         <div ref={books}>
-          <Bookshelf />
           <SearchSection />
+          <Bookshelf />
           <StartPaths />
           <Library filter={filter} setFilter={setFilter} />
           <Divider />

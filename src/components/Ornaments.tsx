@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useId, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from '../lib/hooks';
 import { innerRadius, starCrossPath, starPoints, starPolygon } from '../lib/geometry';
@@ -89,8 +89,15 @@ function Lantern({ chain, size, delay }: { chain: number; size: number; delay: n
   );
 }
 
-export function Lanterns() {
+export function Lanterns({ phone = false }: { phone?: boolean }) {
   return (
+    <>
+    {phone && (
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between px-[5%] sm:hidden" aria-hidden="true">
+        <Lantern chain={74} size={24} delay={0} />
+        <Lantern chain={96} size={20} delay={0.8} />
+      </div>
+    )}
     <div className="pointer-events-none absolute inset-x-0 top-0 z-0 hidden justify-between px-[6%] sm:flex" aria-hidden="true">
       <div className="flex gap-6">
         <Lantern chain={80} size={36} delay={0} />
@@ -101,6 +108,27 @@ export function Lanterns() {
         <Lantern chain={60} size={40} delay={1.2} />
       </div>
     </div>
+    </>
+  );
+}
+
+const LATTICE = starCrossPath(9, 9, 100, -50, -50, { inner: true, diamonds: true });
+
+/* ---------- faint girih lattice ---------- */
+export function Lattice() {
+  const id = useId().replace(/:/g, '');
+  // faint girih lattice behind everything
+  return (
+    <svg aria-hidden="true" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800">
+      <defs>
+        <radialGradient id={`${id}f`} cx="50%" cy="45%" r="60%">
+          <stop offset="0" stopColor="white" stopOpacity="0.05" />
+          <stop offset="1" stopColor="white" stopOpacity="1" />
+        </radialGradient>
+        <mask id={`${id}m`}><rect width="800" height="800" fill={`url(#${id}f)`} /></mask>
+      </defs>
+      <path d={LATTICE} fill="none" stroke="var(--gold)" strokeWidth="0.7" strokeLinejoin="miter" mask={`url(#${id}m)`} opacity="0.3" />
+    </svg>
   );
 }
 
