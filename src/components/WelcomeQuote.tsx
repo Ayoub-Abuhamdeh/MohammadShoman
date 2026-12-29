@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { quotes } from '../data/quotes';
+import Basmala from './Basmala';
 import QuoteActions from './QuoteActions';
 import { INTRO_DONE } from './IntroLoader';
 import { lockScroll, unlockScroll } from '../lib/scroll';
@@ -49,6 +50,7 @@ export default function WelcomeQuote() {
             initial={{ y: 24, scale: 0.96 }} animate={{ y: 0, scale: 1 }} exit={{ y: 12, scale: 0.98 }} transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
             <span aria-hidden="true" className="pointer-events-none absolute -top-5 start-3 font-display text-[96px] leading-none gold opacity-20">”</span>
             <button type="button" onClick={() => setOpen(false)} aria-label="إغلاق" className="absolute end-3 top-3 grid h-8 w-8 place-items-center rounded-full muted hover:text-[var(--gold)]">✕</button>
+            <Basmala className="mb-3 w-full max-w-[230px]" />
             <p id="welcome-title" className="mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-1 font-display text-sm gold" style={{ borderColor: 'color-mix(in srgb, var(--gold) 45%, transparent)' }}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z" /></svg>
               فائدة

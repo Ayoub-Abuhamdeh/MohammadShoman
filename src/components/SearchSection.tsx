@@ -1,3 +1,4 @@
+import Basmala from './Basmala';
 import OpeningBackdrop from './OpeningBackdrop';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -95,8 +96,9 @@ export default function SearchSection() {
   const hideKeyboard = () => { if (document.activeElement === input.current) input.current?.blur(); };
 
   return (
-    <section ref={secRef} id="search" aria-labelledby="search-title" className="relative px-5 pb-32 pt-28 sm:pb-48 sm:pt-36">
+    <section ref={secRef} id="search" aria-labelledby="search-title" className="relative px-5 pb-32 pt-20 sm:pb-48 sm:pt-24">
       <OpeningBackdrop />
+      <Basmala className="relative mb-6 w-[76%] sm:mb-8 sm:w-full sm:max-w-[520px]" />
       <div ref={panel} data-search-full={full || undefined} className={full ? 'fixed inset-0 z-[60] flex flex-col px-3 pt-3' : 'relative mx-auto max-w-3xl'} style={full ? { background: 'var(--bg)' } : undefined}>
       <h2 id="search-title" className={full ? 'sr-only' : 'mb-4 text-center font-display text-4xl font-bold sm:text-5xl'} style={{ color: 'var(--accent)' }}>ابحث عن كتاب</h2>
       <div className={full ? 'flex shrink-0 items-center gap-2' : ''}>
