@@ -6,7 +6,7 @@ import { ArabesqueBand, SectionTitle } from './Ornaments';
 export function Sources() {
   return (
     <section id="sources" aria-labelledby="sources-title" className="section">
-      <SectionTitle id="sources-title" title="المصادر" />
+      <SectionTitle id="sources-title" title="المصادر" icon="sources" />
       <ol className="mt-8 space-y-2 text-sm">
         {sources.map((s) => (
           <li key={s.id} className="flex gap-3">

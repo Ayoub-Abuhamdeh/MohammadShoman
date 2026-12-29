@@ -44,7 +44,7 @@ export default function Style() {
 
   return (
     <section id="style" aria-labelledby="style-title" className="section">
-      <SectionTitle id="style-title" title="منهجه في التأليف" />
+      <SectionTitle id="style-title" title="منهجه في التأليف" icon="style" />
       <article className="card relative p-6 md:p-8">
         <span className="absolute end-4 top-4"><SourceTip ids={['S1']} align="end" /></span>
         <p className="font-display pt-8 text-xl leading-10 md:pe-24 md:pt-0 md:text-2xl" style={{ color: 'var(--accent)' }}>

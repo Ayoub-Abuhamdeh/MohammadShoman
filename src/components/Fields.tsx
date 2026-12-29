@@ -13,7 +13,7 @@ export default function Fields({ onPick }: { onPick: (id: CategoryId) => void })
 
   return (
     <section ref={ref} id="fields" aria-labelledby="fields-title" className="section">
-      <SectionTitle id="fields-title" title="مجالات التأليف" />
+      <SectionTitle id="fields-title" title="مجالات التأليف" icon="fields" />
       <div className="flex flex-wrap items-center justify-center gap-4">
         {sorted.map((c, i) => {
           const size = 130 + Math.sqrt(counts[c.id] / max) * 120;

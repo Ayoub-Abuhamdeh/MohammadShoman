@@ -13,7 +13,7 @@ const pubs: { name: string; items?: string; ids?: string[] }[] = [
 export default function Publishers() {
   return (
     <section id="publishers" aria-labelledby="pub-title" className="section">
-      <SectionTitle id="pub-title" title="ناشروه" />
+      <SectionTitle id="pub-title" title="الناشرون" icon="publishers" />
       <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {pubs.map((p) => (
           <article key={p.name} className="card relative p-6">

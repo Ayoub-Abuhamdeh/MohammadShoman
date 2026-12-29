@@ -8,6 +8,7 @@ import { bookRect, closeBook, pushBook, replaceBook, useBookRoute } from '../lib
 import BookCover from './BookCover';
 import { SectionTitle } from './Ornaments';
 import { INTRO_DONE } from './IntroLoader';
+import SectionIcon from './SectionIcon';
 
 const BookshelfCanvas = lazy(() => import('./BookshelfCanvas'));
 
@@ -81,10 +82,10 @@ export default function Bookshelf() {
 
   return (
     <section ref={secRef} id="bookshelf" aria-labelledby="shelf-title" className="section !pt-8 md:!pt-12">
-      <SectionTitle id="shelf-title" title="المكتبة"
+      <SectionTitle id="shelf-title" title="المكتبة" icon="library"
         sub={<>كتب مختارة ذات بيانات كاملة. {use3D ? 'مرّر المؤشر على كتاب ثم اضغط لفتحه.' : 'اضغط على كتاب لعرض تفاصيله.'}</>} />
 
-      <h3 className="mb-4 font-display text-2xl font-bold gold">كتب مختارة</h3>
+      <h3 id="featured" className="mb-4 flex scroll-mt-20 items-center gap-2.5 font-display text-2xl font-bold gold"><SectionIcon id="featured" />كتب مختارة</h3>
       {use3D ? (
         <div>
           <div ref={ref} onPointerDown={(e) => { lastTap.current = { x: e.clientX, y: e.clientY }; }} className="relative h-[460px] overflow-hidden rounded-2xl border md:h-[560px]" style={{ borderColor: 'var(--line)', background: '#101b16' }}>

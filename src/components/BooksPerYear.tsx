@@ -5,6 +5,7 @@ import { toEastern } from '../lib/arabic';
 import { openBookFrom } from '../lib/bookLink';
 import { scrollToTarget } from '../lib/scroll';
 import { starPoints } from './Ornaments';
+import SectionIcon from './SectionIcon';
 
 /** A timeline card asks the chart to show one year: window.dispatchEvent(new CustomEvent(SHOW_YEAR, { detail: hijri })). */
 export const SHOW_YEAR = 'books-year';
@@ -50,7 +51,7 @@ export default function BooksPerYear() {
   };
 
   return (
-    <div className="px-5 pb-10 md:pb-14">
+    <div id="years" className="scroll-mt-16 px-5 pb-10 md:pb-14">
       {/* the golden thread of the timeline runs down into its last station: the books */}
       <div className="mx-auto flex flex-col items-center" aria-hidden="true">
         <div className="h-6 w-px" style={{ background: 'linear-gradient(var(--line), var(--gold))' }} />
@@ -58,7 +59,7 @@ export default function BooksPerYear() {
         <div className="h-3 w-px bg-gold/60" />
       </div>
       <div ref={box} className="card mx-auto max-w-3xl p-4 md:p-5">
-        <h3 className="font-display text-xl" style={{ color: 'var(--accent)' }}>الكتب في كل سنة</h3>
+        <h3 className="flex items-center gap-2.5 font-display text-xl" style={{ color: 'var(--accent)' }}><SectionIcon id="years" />الكتب في كل سنة</h3>
         <p className="text-xs leading-6 muted">
           بحسب التاريخ المذكور في الكتاب نفسه.
           {' '}{toEastern(dated)} كتاباً لها تاريخ، و{toEastern(undated.length)} بلا تاريخ في نسختها.

@@ -4,6 +4,7 @@ import { categoryById } from '../data/books';
 import { readingPaths } from '../data/paths';
 import { openBookFrom } from '../lib/bookLink';
 import BookCover from './BookCover';
+import SectionIcon from './SectionIcon';
 
 /** «من أين أبدأ؟»: five short reading paths, five books each, in reading order. */
 export default function StartPaths() {
@@ -11,8 +12,8 @@ export default function StartPaths() {
   const path = readingPaths.find((p) => p.id === id)!;
 
   return (
-    <section aria-labelledby="paths-title" className="section !pt-6">
-      <h3 id="paths-title" className="mb-2 font-display text-2xl font-bold gold">من أين أبدأ؟</h3>
+    <section id="paths" aria-labelledby="paths-title" className="section scroll-mt-16 !pt-6">
+      <h3 id="paths-title" className="mb-2 flex items-center gap-2.5 font-display text-2xl font-bold gold"><SectionIcon id="paths" />من أين أبدأ؟</h3>
       <p className="mb-5 muted">اختر موضوعاً، ثم ابدأ بالكتاب الأول.</p>
 
       <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="مسارات القراءة">

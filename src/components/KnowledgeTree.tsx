@@ -16,7 +16,7 @@ export default function KnowledgeTree() {
 
   return (
     <section id="tree" aria-labelledby="tree-title" className="section">
-      <SectionTitle id="tree-title" title="الشيوخ والتلاميذ" sub="شجرة العلم: الشيوخ بالاسم وصلة التعلّم فقط." extra={<SourceTip ids={['S1']} />} />
+      <SectionTitle id="tree-title" title="الشيوخ والتلاميذ" icon="tree" sub="شجرة العلم: الشيوخ بالاسم وصلة التعلّم فقط." extra={<SourceTip ids={['S1']} />} />
 
       <div ref={ref} className="relative mx-auto mb-10 aspect-[800/480] w-full max-w-4xl">
         <svg viewBox="0 0 800 480" className="absolute inset-0 h-full w-full" aria-hidden="true">

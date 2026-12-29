@@ -6,6 +6,7 @@ import { useInView, useReducedMotion } from '../lib/hooks';
 import { scrollToTarget } from '../lib/scroll';
 import SourceTip from './SourceTip';
 import { Arch, Lanterns, Lattice, Rosette, StarDust, starPoints } from './Ornaments';
+import SectionIcon from './SectionIcon';
 
 function Counter({ value, prefix, start }: { value: number; prefix: string; start: boolean }) {
   const reduce = useReducedMotion();
@@ -74,6 +75,7 @@ export default function Hero() {
         </div>
 
         <div className="relative pt-10">
+          <SectionIcon id="about" className="mx-auto mb-2 h-10 w-10 md:h-12 md:w-12" />
           <motion.h1 id="hero-title" initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }} animate={seen ? { opacity: 1, y: 0, filter: 'blur(0px)' } : undefined} transition={{ delay: 0.2, duration: 1 }}
             className="font-callig gold-shimmer text-5xl font-bold sm:text-7xl md:text-8xl" style={{ lineHeight: 1.5 }}>
             {profile.name}

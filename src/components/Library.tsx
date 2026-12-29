@@ -9,6 +9,7 @@ import { closeBook, OPEN_BOOK, pushBook, replaceBook, useBookRoute, type OpenBoo
 import { STATUS_TEXT, useReadingList } from '../lib/readingList';
 import PrintList, { usePrintList } from './PrintList';
 import { bookCount } from '../data/stats';
+import SectionIcon from './SectionIcon';
 
 function TiltCard({ children, onOpen, label }: { children: React.ReactNode; onOpen: (rect: DOMRect) => void; label: string }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -92,8 +93,8 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   const left = list.length - visible.length;
 
   return (
-    <section id="library" aria-labelledby="library-title" className="section pt-0">
-      <h3 id="library-title" className="mb-2 font-display text-2xl font-bold gold">المكتبة الكاملة</h3>
+    <section id="library" aria-labelledby="library-title" className="section scroll-mt-4 pt-0">
+      <h3 id="library-title" className="mb-2 flex items-center gap-2.5 font-display text-2xl font-bold gold"><SectionIcon id="library" />المكتبة الكاملة</h3>
       <p className="mb-6 muted">{bookCount} كتاباً من كتب محمد شومان الرملي. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
 
       <div className="card mb-8 p-4 md:p-5">

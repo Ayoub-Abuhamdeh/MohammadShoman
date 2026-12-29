@@ -1,6 +1,7 @@
 import { useId, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useInView } from '../lib/hooks';
+import SectionIcon, { type SectionId } from './SectionIcon';
 import { innerRadius, starCrossPath, starPoints, starPolygon } from '../lib/geometry';
 
 /* ---------- geometry helpers ---------- */
@@ -165,12 +166,13 @@ export function TitleOrnament({ start }: { start: boolean }) {
   );
 }
 
-export function SectionTitle({ id, title, sub, extra }: { id: string; title: string; sub?: ReactNode; extra?: ReactNode }) {
+export function SectionTitle({ id, title, icon, sub, extra }: { id: string; title: string; icon: SectionId; sub?: ReactNode; extra?: ReactNode }) {
   const [ref, inView] = useInView<HTMLDivElement>('-40px');
   return (
     <div ref={ref} className="mb-10">
       <TitleOrnament start={inView} />
       <div className="mt-2 flex items-center gap-3">
+        <SectionIcon id={icon} className="h-9 w-9 md:h-12 md:w-12" />
         <motion.h2 id={id} className="section-title !mb-0"
           initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }} animate={inView ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
           transition={{ duration: 0.7, ease: 'easeOut' }}>

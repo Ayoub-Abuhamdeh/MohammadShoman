@@ -9,6 +9,7 @@ import SourceTip from './SourceTip';
 import BooksPerYear, { SHOW_YEAR } from './BooksPerYear';
 import { booksByYear } from '../data/bookYears';
 import { Rosette, TitleOrnament, starPoints } from './Ornaments';
+import SectionIcon from './SectionIcon';
 
 const isYear = (l: string) => /^\d{4}$/.test(l);
 const displayLabel = (l: string) => (isYear(l) ? toEastern(l) : l);
@@ -70,7 +71,7 @@ function ProgressDots({ active, onJump, fillRef }: { active: number; onJump: (i:
 const Heading = () => (
   <div className="w-full">
     <TitleOrnament start />
-    <h2 id="timeline-title" className="section-title">رحلة العمر</h2>
+    <h2 id="timeline-title" className="section-title flex items-center gap-3"><SectionIcon id="timeline" className="h-9 w-9 md:h-12 md:w-12" />رحلة العمر</h2>
     <p className="muted">محطات موثّقة من سيرته، ثم كتبه سنة بعد سنة.</p>
   </div>
 );
