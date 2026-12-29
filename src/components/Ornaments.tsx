@@ -152,10 +152,10 @@ export function StarDust({ count = 22 }: { count?: number }) {
   );
 }
 
-/* ---------- small ornament above each section title ---------- */
+/* ---------- small ornament above each section title (centred on phones) ---------- */
 export function TitleOrnament({ start }: { start: boolean }) {
   return (
-    <svg viewBox="-120 -14 240 28" className={`h-7 w-56 ${start ? 'is-drawn' : ''}`} aria-hidden="true" fill="none" stroke="var(--gold)" strokeWidth="1">
+    <svg viewBox="-120 -14 240 28" className={`mx-auto block h-7 w-56 md:mx-0 ${start ? 'is-drawn' : ''}`} aria-hidden="true" fill="none" stroke="var(--gold)" strokeWidth="1">
       <path d="M-14 0 L-110 0" pathLength={1} className="draw" style={draw(0.3)} />
       <path d="M14 0 L110 0" pathLength={1} className="draw" style={draw(0.3)} />
       <g className="spin-in" style={draw(0)}><Khatam r={8} className="draw-g" style={draw(0)} /></g>

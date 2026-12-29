@@ -68,7 +68,7 @@ function ProgressDots({ active, onJump, fillRef }: { active: number; onJump: (i:
 }
 
 const Heading = () => (
-  <div>
+  <div className="w-full">
     <TitleOrnament start />
     <h2 id="timeline-title" className="section-title">رحلة العمر</h2>
     <p className="muted">محطات موثّقة من سيرته، ثم كتبه سنة بعد سنة.</p>
