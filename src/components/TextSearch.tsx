@@ -53,6 +53,9 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
   const results: BookHits[] = useMemo(() => (data ? search(data, dq) : []), [data, dq]);
   useEffect(() => { setBooks(BOOKS_STEP); setOpen({}); }, [dq]);
   const bySlug = useMemo(() => new Map(libraryTitles.map((t) => [t.slug, t])), []);
+  // two editions of one book count once, as in the notice
+  const count = (rs: BookHits[]) => new Set(rs.map((r) => baseTitle(bySlug.get(r.slug)?.title ?? r.slug))).size;
+  const found = count(results), shown = count(results.slice(0, books));
   const pages = results.reduce((n, r) => n + r.count, 0);
 
   if (error) return <p className="py-10 text-center muted">تعذّر تحميل نصوص الكتب. تحقق من الاتصال وأعد المحاولة.</p>;
@@ -64,7 +67,7 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
     <div>
       <Coverage data={data} />
       <p className="mb-4 text-sm muted" aria-live="polite">
-        وُجدت في {booksWord(results.length)}، {pagesWord(pages)}.{results.length > books ? ` المعروض الآن أول ${books} كتاباً، والباقي بزر «عرض المزيد من الكتب» في الأسفل.` : ''}
+        وُجدت في {booksWord(found)}، {pagesWord(pages)}.{results.length > books ? ` المعروض الآن أول ${shown} كتاباً، والباقي بزر «عرض المزيد من الكتب» في الأسفل.` : ''}
       </p>
       <ul className="space-y-4">
         {results.slice(0, books).map((r) => {
@@ -103,7 +106,7 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
       </ul>
       {results.length > books && (
         <div className="mt-4 text-center">
-          <button type="button" className="btn-ghost max-sm:w-full max-sm:justify-center" onClick={() => setBooks((x) => x + BOOKS_STEP)}>عرض المزيد من الكتب (الباقي {results.length - books})</button>
+          <button type="button" className="btn-ghost max-sm:w-full max-sm:justify-center" onClick={() => setBooks((x) => x + BOOKS_STEP)}>عرض المزيد من الكتب{found > shown ? ` (الباقي ${found - shown})` : ''}</button>
         </div>
       )}
       <p className="mt-4 text-xs muted">* النصوص مقروءة آلياً من صفحات الكتب، فقد تفوت بعض الكلمات أو يظهر فيها خطأ. رقم الصفحة هو رقمها في ملف الكتاب.</p>
