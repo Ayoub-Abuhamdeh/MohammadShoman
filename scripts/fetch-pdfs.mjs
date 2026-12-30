@@ -3,11 +3,12 @@
  * so the site can open a book on an exact page (Drive's own viewer cannot be told a page).
  * The permanent copy is the "books" release of this repository: the workflow puts its files in the cache folder first,
  * so only books that are not in it yet are taken from Drive (and then added to it by scripts/backup-books.sh).
+ * books-fixed/<Drive id>.pdf wins over both: the right file for a book whose Drive file is another book by mistake.
  * A file that fails is skipped: that book opens in Drive's viewer instead.
  */
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 
-const CACHE = '.pdf-cache', OUT = 'dist/pdf';
+const FIXED = 'books-fixed', CACHE = '.pdf-cache', OUT = 'dist/pdf';
 const MAX_TOTAL = 850 * 1024 * 1024; // GitHub Pages sites are limited to 1 GB
 mkdirSync(CACHE, { recursive: true });
 mkdirSync(OUT, { recursive: true });
@@ -17,6 +18,7 @@ let fresh = 0;
 
 async function get(id) {
   const file = `${CACHE}/${id}.pdf`;
+  if (existsSync(`${FIXED}/${id}.pdf`)) { copyFileSync(`${FIXED}/${id}.pdf`, file); return; }
   if (existsSync(file)) return;
   for (let n = 1; n <= 3; n++) {
     try {
