@@ -17,11 +17,15 @@ interface Props { data: MapData; sel: string; go: Go; folded: boolean; onFold: (
 export default function Panel(props: Props) {
   const { data, sel, go, folded, onFold } = props;
   const item = data.items.get(sel);
-  const title = sel === 'sanad' || data.chains.some((c) => c.id === sel) ? 'السند إلى النبي ﷺ' : sel === 'shuyukh' ? 'شيوخه' : sel === 'maraji' ? 'الكتب التي رجع إليها' : sel === 'kutub' || sel === 'self' ? 'كتبه' : item!.name;
+  const group = bookGroups.find((g) => 'g:' + g.id === sel);
+  const swipe = useRef<{ y: number; done: boolean } | null>(null);
+  const title = group ? group.label : sel === 'sanad' || data.chains.some((c) => c.id === sel) ? 'السند إلى النبي ﷺ' : sel === 'shuyukh' ? 'شيوخه' : sel === 'maraji' ? 'الكتب التي رجع إليها' : sel === 'kutub' || sel === 'self' ? 'كتبه' : item!.name;
   return (
     <aside className={'m-panel' + (folded ? ' is-folded' : '')} aria-label={title}>
-      <div className="m-bar">
-        <button type="button" className="m-fold" onClick={onFold} aria-expanded={!folded} aria-label={folded ? 'افتح التفاصيل' : 'اطوِ التفاصيل'}><i /></button>
+      <div className="m-bar"
+        onPointerDown={(e) => { swipe.current = { y: e.clientY, done: false }; }}
+        onPointerMove={(e) => { const s = swipe.current, d = s ? e.clientY - s.y : 0; if (s && !s.done && (folded ? d < -24 : d > 24)) { s.done = true; onFold(); } }}>
+        <button type="button" className="m-fold" onClick={() => { if (!swipe.current?.done) onFold(); }} aria-expanded={!folded} aria-label={folded ? 'افتح التفاصيل' : 'اطوِ التفاصيل'}><i /></button>
         <h2>{saw(title)}</h2>
         <button type="button" className="m-round" onClick={() => go('')} aria-label="إغلاق">✕</button>
       </div>
@@ -51,12 +55,19 @@ function Body({ data, sel, go, onZoom, item }: Props & { item?: Item }) {
       <Machine />
     </>
   );
+  const group = bookGroups.find((g) => 'g:' + g.id === sel);
+  if (group) return (
+    <>
+      <Names list={[...data.items.values()].filter((i) => i.kind === 'book' && i.color === group.color)} go={go} />
+      <button type="button" className="m-wide" onClick={() => go('kutub')}>كل كتبه</button>
+    </>
+  );
   if (sel === 'kutub' || sel === 'self') return (
     <>
       <p className="m-lead">{booksOf(data.books.length)} قُرئت صفحاتها لهذه الخريطة. اختر كتاباً لترى مَن ذُكر فيه.</p>
       {bookGroups.map((g) => {
         const list = [...data.items.values()].filter((i) => i.kind === 'book' && i.color === g.color);
-        return list.length > 0 && <section key={g.id}><h3><i className="m-dot" style={{ background: g.color }} />{g.label}</h3><Names list={list} go={go} first={6} /></section>;
+        return list.length > 0 && <section key={g.id}><h3><button type="button" className="m-link" onClick={() => go('g:' + g.id)}><i className="m-dot" style={{ background: g.color }} />{g.label}</button></h3><Names list={list} go={go} first={6} /></section>;
       })}
     </>
   );

@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import PageReader from '../components/PageReader';
-import { loadMap, type Evidence, type Item, type MapData } from './data';
-import { MapScene, type View } from './scene';
+import { bookGroups, loadMap, type Evidence, type Item, type MapData } from './data';
+import { LEVELS, MapScene, type View } from './scene';
 import Panel, { Zoom, type Go } from './Panel';
 import { normalizeArabic } from '../lib/arabic';
 
@@ -17,7 +17,9 @@ function viewOf(d: MapData, sel: string): View {
   }
   if (sel === 'shuyukh') return { lit: new Set(['self', 'albani', 'azzam']), fan: [], edges: new Set(['self>albani', 'self>azzam']), focus: 'teachers' };
   if (sel === 'maraji') return { lit: new Set(all.filter((i) => i.kind === 'src').flatMap((i) => [i.id, i.author!])), fan: [], edges: new Set(), focus: 'all' };
-  if (sel === 'kutub' || sel === 'self') return { lit: new Set(['self', 'albani', 'azzam', ...all.filter((i) => i.kind === 'book').map((i) => i.id)]), fan: [], edges: new Set(['self>albani', 'self>azzam']), focus: 'self' };
+  if (sel === 'kutub' || sel === 'self') return { lit: new Set(['self', ...all.filter((i) => i.kind === 'book').map((i) => i.id)]), fan: [], edges: null, focus: 'books', books: true };
+  const group = bookGroups.find((g) => 'g:' + g.id === sel);
+  if (group) return { lit: new Set(all.filter((i) => i.kind === 'book' && i.color === group.color).map((i) => i.id)), fan: [], edges: null, focus: sel, books: true };
   const it = d.items.get(sel);
   if (!it) return { lit: null, fan: [], edges: null, focus: 'all' };
 
@@ -43,6 +45,8 @@ export default function MapPage() {
   const [failed, setFailed] = useState<'' | 'data' | 'gl'>('');
   const [sel, setSel] = useState(readHash);
   const [folded, setFolded] = useState(false);
+  const [used, setUsed] = useState(false); // the map was touched: the opening words step aside on a phone
+  const [level, setLevel] = useState(-1);
   const [zoom, setZoom] = useState<Evidence | null>(null);
   const [wide, setWide] = useState(() => matchMedia('(min-width: 900px)').matches);
   const host = useRef<HTMLDivElement>(null), names = useRef<HTMLDivElement>(null);
@@ -65,20 +69,23 @@ export default function MapPage() {
 
   useEffect(() => {
     if (!data || !host.current || !names.current) return;
-    try { scene.current = new MapScene(host.current, names.current, data, (id) => { if (id) goRef.current(id); }); }
+    try { scene.current = new MapScene(host.current, names.current, data, (id) => { if (id) goRef.current(id); }, () => setUsed(true), setLevel); }
     catch { setFailed('gl'); return; }
     return () => { scene.current?.dispose(); scene.current = null; };
   }, [data]);
 
-  const known = !!data && (isMode(sel) || data.items.has(sel) || data.chains.some((c) => c.id === sel));
+  const known = !!data && (isMode(sel) || data.items.has(sel) || data.chains.some((c) => c.id === sel) || bookGroups.some((g) => 'g:' + g.id === sel));
+  const sheet = sel === 'kutub' || sel === 'self' || sel.startsWith('g:') ? 0.36 : 0.5; // of the phone's height
   const open = known;
   const view = useMemo(() => (data ? viewOf(data, known ? sel : '') : null), [data, sel, known]);
   useEffect(() => {
-    if (view) scene.current?.show(view, wide ? { left: open ? 420 : 0, top: open ? 110 : 24, bottom: 0 } : { left: 0, top: 116, bottom: open ? (folded ? 64 : Math.round(innerHeight * 0.5)) : 136 });
-  }, [view, wide, open, folded]);
+    if (view) scene.current?.show(view, wide ? { left: open ? 420 : 0, top: open ? 110 : 24, bottom: 0 } : { left: 0, top: 116, bottom: open ? (folded ? 64 : Math.round(innerHeight * sheet)) + (sheet < 0.5 ? 58 : 0) : 136 });
+  }, [view, wide, open, folded, sheet]);
+
+  useEffect(() => { document.querySelector('.m-chips [aria-pressed="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [sel, data]);
 
   return (
-    <main className={'m-page' + (open ? ' has-panel' : '')}>
+    <main className={'m-page' + (open ? ' has-panel' : '') + (used ? ' is-used' : '')} style={{ '--sheet': open ? (folded ? '64px' : sheet * 100 + 'dvh') : '0px' } as CSSProperties}>
       <div ref={host} className="m-canvas" />
       <div ref={names} className="m-names" aria-hidden="true" />
 
@@ -92,10 +99,24 @@ export default function MapPage() {
         </div>
         <nav className="m-chips" aria-label="ماذا تعرض الخريطة">
           <button type="button" aria-pressed={!open} onClick={() => go('')}>كل الصلات</button>
-          {MODES.map(([m, t]) => <button key={m} type="button" aria-pressed={sel === m} onClick={() => go(m)}>{t}</button>)}
+          {MODES.map(([m, t]) => <button key={m} type="button" aria-pressed={sel === m || (m === 'kutub' && (sel === 'self' || sel.startsWith('g:')))} onClick={() => go(m)}>{t}</button>)}
         </nav>
       </header>
 
+      {data && !failed && (
+        <div className="m-zooms">
+          <button type="button" className="m-round" onClick={() => scene.current?.zoom(0.62)} aria-label="تقريب">+</button>
+          <button type="button" className="m-round" onClick={() => scene.current?.zoom(1.6)} aria-label="إبعاد">−</button>
+          <button type="button" className="m-round" onClick={() => scene.current?.home()} aria-label="اعرض الكل" title="اعرض الكل">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          </button>
+        </div>
+      )}
+      {data && !failed && !open && (
+        <nav className="m-rail" aria-label="طبقات الخريطة">
+          {LEVELS.map((n, i) => <button key={n} type="button" aria-current={level === i || undefined} aria-label={n} onClick={() => (i === LEVELS.length - 1 ? go('kutub') : scene.current?.level(i))}><i /><span>{n}</span></button>)}
+        </nav>
+      )}
       {data && !open && (
         <footer className="m-foot">
           <p>من كتب الشيخ في الأسفل، صعوداً مع العلماء جيلاً بعد جيل. اضغط على أي اسم لترى أين ذُكر، في أي كتاب وأي صفحة.</p>

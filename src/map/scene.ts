@@ -12,9 +12,13 @@ export interface View {
   /** checked links to light up, as "a>b" */
   edges: Set<string> | null;
   focus: string | 'all' | 'chain' | 'teachers';
+  /** only the sheikh's books, seen from above */
+  books?: boolean;
 }
 
 const TOP = 9.6, SELF = -5.5, BOOKS = -7.9;
+/** Stops of the side rail: the top, the seven layers, then his books. */
+export const LEVELS = ['النبي ﷺ', ...LAYERS.slice(1), 'كتب الشيخ'];
 const LAYER_Y = [TOP, 7.3, 5.3, 3.5, 1.5, -0.3, -1.9, -3.7];
 const BAND = [0, 0.35, 0.3, 0.6, 1.1, 0.7, 0.9, 0.5];
 const GOLD = new THREE.Color('#E2C47A'), IVORY = new THREE.Color('#F5EFE0'), LEAF = new THREE.Color('#7FC3A0');
@@ -27,11 +31,11 @@ export class MapScene {
   private pos = new Map<string, THREE.Vector3>();
   private size = new Map<string, number>();
   private ids: string[] = [];
-  private inst: { mesh: THREE.InstancedMesh; ids: string[]; base: THREE.Color[] }[] = [];
+  private inst: { mesh: THREE.InstancedMesh; ids: string[]; base: THREE.Color[]; kind: Item['kind'] }[] = [];
   private halo!: THREE.Points;
   private web!: THREE.LineSegments;
   private fan: THREE.LineSegments | null = null;
-  private tubes: { key: string; mat: THREE.ShaderMaterial }[] = [];
+  private tubes: { key: string; mat: THREE.ShaderMaterial; mesh: THREE.Mesh }[] = [];
   private labels = new Map<string, { el: HTMLElement; w: number; h: number; shown: boolean }>();
   private view: View = { lit: null, fan: [], edges: null, focus: 'all' };
   private hover: string | null = null;
@@ -43,12 +47,14 @@ export class MapScene {
   private lastLabels = 0;
   private inset: Inset = { left: 0, top: 0, bottom: 0 };
   private captions: { el: HTMLElement; y: number; w: number }[] = [];
-  private fly: { t: number; from: Cam; to: Cam } | null = null;
+  private groups: { el: HTMLElement; at: THREE.Vector3; w: number }[] = [];
+  private stop = -1;
+  private fly: { t: number; from: Cam; to: Cam; secs: number } | null = null;
   private ro: ResizeObserver;
   private down: { x: number; y: number; id: number } | null = null;
   private time = { value: 0 };
 
-  constructor(private host: HTMLElement, private labelHost: HTMLElement, private data: MapData, private onPick: (id: string | null) => void) {
+  constructor(private host: HTMLElement, private labelHost: HTMLElement, private data: MapData, private onPick: (id: string | null) => void, private onTouch: () => void, private onLevel: (n: number) => void) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 768 ? 1.75 : 2));
     const cv = this.renderer.domElement;
@@ -71,12 +77,13 @@ export class MapScene {
     this.makeLabels();
 
     this.controls = new OrbitControls(this.camera, cv);
-    Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, enablePan: false, minDistance: 5, maxDistance: 60, minPolarAngle: 0.5, maxPolarAngle: 1.95, rotateSpeed: 0.6, autoRotate: !this.calm, autoRotateSpeed: 0.35 });
-    this.controls.addEventListener('start', () => { this.touched = true; this.controls.autoRotate = false; this.fly = null; });
+    Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.08, zoomToCursor: true, minDistance: 3, maxDistance: 60, minPolarAngle: 0.15, maxPolarAngle: 1.95, rotateSpeed: 0.6, zoomSpeed: 1.1, autoRotate: !this.calm, autoRotateSpeed: 0.35 });
+    this.controls.addEventListener('start', () => { if (!this.touched) this.onTouch(); this.touched = true; this.controls.autoRotate = false; this.fly = null; });
 
     cv.addEventListener('pointerdown', this.onDown);
     cv.addEventListener('pointerup', this.onUp);
     cv.addEventListener('pointermove', this.onMove);
+    cv.addEventListener('pointercancel', this.onLeave);
     cv.addEventListener('pointerleave', this.onLeave);
     document.addEventListener('visibilitychange', this.onVis);
 
@@ -174,13 +181,15 @@ export class MapScene {
 
   // ---------- drawing ----------
 
+  private ringLines!: THREE.LineSegments;
   private rings() {
     const pts: number[] = [];
     [3.6, 4.2, 5, 5.5, 5.7, 5.6, 5].forEach((r, i) => {
       for (let k = 0; k < 120; k += 2) for (const j of [k, k + 1]) { const a = (j / 120) * 2 * Math.PI; pts.push(Math.sin(a) * r, LAYER_Y[i + 1], Math.cos(a) * r); }
     });
     const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    this.scene.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#C9A24A', transparent: true, opacity: 0.16, depthWrite: false })));
+    this.ringLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#C9A24A', transparent: true, opacity: 0.16, depthWrite: false }));
+    this.scene.add(this.ringLines);
   }
 
   private nodes() {
@@ -200,7 +209,7 @@ export class MapScene {
       (mesh.material as THREE.MeshStandardMaterial).emissiveIntensity = glow;
       mesh.frustumCulled = false;
       this.scene.add(mesh);
-      this.inst.push({ mesh, ids: list.map((i) => i.id), base });
+      this.inst.push({ mesh, ids: list.map((i) => i.id), base, kind: list[0].kind });
     };
     const big = Math.sqrt(1800);
     add(pick((i) => i.kind === 'person'), new THREE.SphereGeometry(1, 20, 14), (i) => (i.chainOnly ? 0.075 : 0.1 + 0.17 * (Math.sqrt(i.pages) / big)), (i) => (i.chainOnly ? IVORY : GOLD).clone().lerp(IVORY, i.layer < 3 ? 0.55 : 0), 0.45, 0.04);
@@ -272,7 +281,7 @@ export class MapScene {
       });
       const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, mid, B), 28, 0.022, 6), mat);
       this.scene.add(mesh);
-      this.tubes.push({ key, mat });
+      this.tubes.push({ key, mat, mesh });
     }
     // stem from the sheikh down to his books
     const stems = [...this.data.items.values()].filter((i) => i.kind === 'book').map((b) => {
@@ -304,6 +313,17 @@ export class MapScene {
       this.labelHost.appendChild(el);
       this.captions.push({ el, y: LAYER_Y[l], w: 0 });
     }
+    for (const g of bookGroups) {
+      const m = this.petal(g.id), a = Math.atan2(m.x, m.z), el = document.createElement('button');
+      if (!m.lengthSq()) continue;
+      el.type = 'button'; el.tabIndex = -1;
+      el.className = 'm-label is-group';
+      el.textContent = g.short;
+      el.style.setProperty('--c', g.color);
+      el.addEventListener('click', () => this.onPick('g:' + g.id));
+      this.labelHost.appendChild(el);
+      this.groups.push({ el, at: new THREE.Vector3(Math.sin(a) * 7.5, BOOKS + 0.9, Math.cos(a) * 7.5), w: 0 });
+    }
     this.measure();
     void document.fonts.ready.then(() => this.measure());
   }
@@ -311,6 +331,7 @@ export class MapScene {
     if (this.dead) return;
     for (const l of this.labels.values()) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
     for (const c of this.captions) c.w = c.el.offsetWidth;
+    for (const g of this.groups) g.w = g.el.offsetWidth;
     this.lastLabels = 0;
   }
 
@@ -321,17 +342,26 @@ export class MapScene {
   }
 
   private weight = new Map<string, number>();
+  /** distance from the eye to the middle of the map, at this item's height */
+  private axis(id: string) { const c = this.camera.position; return Math.hypot(c.x, c.y - this.pos.get(id)!.y, c.z); }
   private rank(i: Item) {
     const { lit, focus } = this.view;
     if (i.id === this.hover) return 1e9;
     if (i.id === focus) return 1e8;
+    if (this.view.books && i.kind !== 'book') return -1;
     if (i.kind === 'nabi') return 1e7;
     if (i.kind === 'self') return 1e6;
     if (lit) {
       if (!lit.has(i.id)) return -1;
+      if (i.kind === 'book' && this.view.books) {
+        // the whole rosette shows its categories; names come with a category, or on zooming in
+        const d = this.pos.get(i.id)!.distanceTo(this.camera.position);
+        return this.whole() ? -1 : 1e4 - d;
+      }
       return 1e4 + (this.weight.get(i.id) ?? i.pages) + (i.chainOnly ? 1500 : 0);
     }
-    if (i.kind === 'book' || i.kind === 'src') return -1;
+    // up close, the books and sources say their names too
+    if (i.kind === 'book' || i.kind === 'src') return this.pos.get(i.id)!.distanceTo(this.camera.position) < (i.kind === 'book' ? 15 : 9) ? 5 + 1 / (1 + this.pos.get(i.id)!.distanceTo(this.camera.position)) : -1;
     return i.chainOnly ? 0 : 10 + i.pages;
   }
   private drawLabels(now: number) {
@@ -340,7 +370,6 @@ export class MapScene {
     if (again) {
       this.lastLabels = now;
       const boxes: number[][] = [];
-      const cam = this.camera.position.length();
       const list = [...this.data.items.values()].map((i) => [this.rank(i), i] as const).sort((a, b) => b[0] - a[0]);
       for (const [r, i] of list) {
         const l = this.labels.get(i.id)!;
@@ -349,7 +378,8 @@ export class MapScene {
           const s = this.screen(i.id), y = s.y + this.drop(i);
           const b = [s.x - l.w / 2 - 3, y - 1, s.x + l.w / 2 + 3, y + l.h - 3];
           const depth = this.pos.get(i.id)!.distanceTo(this.camera.position);
-          const back = depth - cam > 1.2 && r < 1e5;
+          const cam = this.axis(i.id);
+          const back = i.kind !== 'book' && depth - cam > 1.2 && r < 1e5;
           const old = l.shown ? 3 : 0; // a name already shown keeps its place a little longer
           show = s.z < 1 && b[2] > 0 && b[0] < w && b[3] > 0 && b[1] < h && (!back || !!this.view.lit)
             && !boxes.some((o) => b[0] + old < o[2] && b[2] - old > o[0] && b[1] + old < o[3] && b[3] - old > o[1]);
@@ -365,7 +395,21 @@ export class MapScene {
     }
   }
   /** the layers' names, down the left side; only where there is room */
+  private whole() { return this.view.focus === 'books' && this.camera.position.distanceTo(this.controls.target) > this.camFor('books').d * 0.8; }
   private drawCaptions() {
+    const W = this.host.clientWidth, H = this.host.clientHeight, whole = this.whole();
+    for (const g of this.groups) {
+      g.el.classList.toggle('on', whole);
+      if (!whole) continue;
+      const v = this.v.copy(g.at).project(this.camera);
+      const x = THREE.MathUtils.clamp(((v.x + 1) / 2) * W - g.w / 2, this.inset.left + 6, Math.max(this.inset.left + 6, W - g.w - 6));
+      g.el.style.transform = `translate3d(${x.toFixed(1)}px,${(((1 - v.y) / 2) * H - 16).toFixed(1)}px,0)`;
+    }
+    // which stop of the rail is in the middle; none while the whole map shows
+    const t = this.controls.target.y, d = this.camera.position.distanceTo(this.controls.target);
+    let stop = -1;
+    if (d < this.camFor('all').d * 0.8) { const ys = [...LAYER_Y, BOOKS + 0.8]; ys.forEach((y, i) => { if (stop < 0 || Math.abs(y - 0.2 - t) < Math.abs(ys[stop] - 0.2 - t)) stop = i; }); }
+    if (stop !== this.stop) { this.stop = stop; this.onLevel(stop); }
     const on = !this.inset.left && this.host.clientWidth >= 900;
     const side = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0).setY(0).normalize().multiplyScalar(-7.9);
     for (const c of this.captions) {
@@ -397,20 +441,57 @@ export class MapScene {
     const lit = this.view.lit;
     for (const i of this.data.items.values()) {
       const s = this.screen(i.id);
-      if (s.z > 1) continue;
-      let d = Math.hypot(x - s.x, y - s.y) + this.pos.get(i.id)!.distanceTo(this.camera.position) * 0.25;
+      if (s.z > 1 || (this.view.books && i.kind !== 'book' && i.kind !== 'self')) continue;
+      let d = Math.hypot(x - s.x, y - s.y) + (this.pos.get(i.id)!.distanceTo(this.camera.position) - this.axis(i.id)) * 0.25;
       if (lit && !lit.has(i.id)) d += slop * 0.5;
-      if (d < near + this.camera.position.length() * 0.25) { best = i.id; near = d - this.camera.position.length() * 0.25; }
+      if (d < near) { best = i.id; near = d; }
     }
     return best;
   }
-  private onDown = (e: PointerEvent) => { this.down = this.down ? null : { x: e.clientX, y: e.clientY, id: e.pointerId }; };
+  // One finger: sideways turns the map, up and down moves along it (OrbitControls would tilt it instead).
+  // Two fingers: zoom towards the fingers, and move.
+  private fingers = new Map<number, { x: number; y: number }>();
+  private glide = 0;
+  private hold(phi: number | null) { this.controls.minPolarAngle = phi ?? 0.15; this.controls.maxPolarAngle = phi ?? 1.95; }
+  private tilt() { return THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(this.controls.target.y, -7.5, -2.5), -7.5, -2.5, 0.95, 1.38); }
+  private slide(px: number) {
+    const c = this.controls, off = this.camera.position.clone().sub(c.target), sph = new THREE.Spherical().setFromVector3(off);
+    const unit = (2 * Math.tan((this.camera.fov * Math.PI) / 360) * sph.radius) / this.host.clientHeight;
+    if (this.view.books) c.target.add(new THREE.Vector3(-off.x, 0, -off.z).normalize().multiplyScalar((px * unit) / Math.max(0.35, Math.cos(sph.phi))));
+    else {
+      c.target.y += px * unit;
+      // look down a little more on the way to the books, so they do not hide each other
+      sph.phi += (this.tilt() - sph.phi) * Math.min(1, Math.abs(px) / 160);
+      this.hold(sph.phi);
+    }
+    this.camera.position.setFromSpherical(sph).add(c.target);
+  }
+  /** never lose the map off the screen */
+  private fence() {
+    const t = this.controls.target, r = Math.hypot(t.x, t.z), k = r > 6.5 ? 6.5 / r : 1;
+    const to = new THREE.Vector3(t.x * k, THREE.MathUtils.clamp(t.y, BOOKS - 0.6, TOP), t.z * k), d = to.clone().sub(t);
+    if (d.lengthSq() > 1e-8) { t.copy(to); this.camera.position.add(d); }
+  }
+  private onDown = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') {
+      this.fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.glide = 0;
+      this.hold(new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target)).phi);
+    }
+    this.press(e);
+  };
+  private press = (e: PointerEvent) => { this.down = this.down ? null : { x: e.clientX, y: e.clientY, id: e.pointerId }; };
   private onUp = (e: PointerEvent) => {
+    this.fingers.delete(e.pointerId);
     const d = this.down; this.down = null;
     if (!d || d.id !== e.pointerId || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;
     this.onPick(this.hit(e, e.pointerType === 'mouse' ? 14 : 26));
   };
   private onMove = (e: PointerEvent) => {
+    const f = this.fingers.get(e.pointerId);
+    if (f) {
+      if (this.fingers.size === 1) { const dy = e.clientY - f.y; this.slide(dy); this.glide = dy; }
+      f.x = e.clientX; f.y = e.clientY;
+    }
     if (e.pointerType !== 'mouse' || e.buttons) return;
     const id = this.hit(e, 14);
     if (id !== this.hover) {
@@ -420,7 +501,9 @@ export class MapScene {
       this.renderer.domElement.style.cursor = id ? 'pointer' : 'grab';
     }
   };
-  private onLeave = () => { if (this.hover) this.labels.get(this.hover)?.el.classList.remove('hot'); this.hover = null; this.down = null; };
+  private onLeave = (e: PointerEvent) => {
+    this.fingers.delete(e.pointerId);
+    if (this.hover) this.labels.get(this.hover)?.el.classList.remove('hot'); this.hover = null; this.down = null; };
 
   /** Bring some items forward and quieten the rest. */
   show(view: View, inset: Inset) {
@@ -437,6 +520,9 @@ export class MapScene {
     this.ids.forEach((id, i) => o.setX(i, id === 'nabi' ? 1 : !lit ? 0.8 : lit.has(id) ? 1.25 : 0.06));
     o.needsUpdate = true;
     this.web.visible = !lit;
+    for (const g of this.inst) g.mesh.visible = !view.books || g.kind === 'book' || g.kind === 'self';
+    this.halo.visible = this.ringLines.visible = !view.books;
+    for (const t of this.tubes) t.mesh.visible = !view.books;
     for (const t of this.tubes) t.mat.uniforms.o.value = !view.edges ? 0.42 : view.edges.has(t.key) ? 0.95 : 0.04;
     if (this.fan) { this.scene.remove(this.fan); this.fan.geometry.dispose(); (this.fan.material as THREE.Material).dispose(); this.fan = null; }
     if (view.fan.length) {
@@ -459,27 +545,58 @@ export class MapScene {
     if (f === 'all') return { y: 0.3, x: 0, z: 0, d: fit(6, 10) + 3.4, th: this.touched ? now.theta : 0.12, ph: 1.4 };
     if (f === 'chain') return { y: 3.7, x: 0, z: 0, d: fit(4.4, 7) + 3.4, th: 0, ph: 1.42 };
     if (f === 'teachers') return { y: -4.6, x: 0, z: 1, d: fit(3.4, 2.7) + 4, th: 0, ph: 1.35 };
+    if (f === 'books') return { y: BOOKS + 0.4, x: 0, z: 0, d: fit(6.9, 5.8) + 2, th: 0, ph: 0.72 };
+    if (f.startsWith('g:')) {
+      const m = this.petal(f.slice(2));
+      return { y: BOOKS + 0.5, x: m.x, z: m.z, d: fit(2.9, 2.7) + 2, th: Math.atan2(m.x, m.z), ph: 0.8 };
+    }
     const p = this.pos.get(f)!, kind = this.data.items.get(f)!.kind;
     const th = Math.hypot(p.x, p.z) > 0.3 ? Math.atan2(p.x, p.z) : now.theta;
     if (kind === 'book') return { y: (p.y + 4) / 2, x: 0, z: 0, d: fit(5.2, 8) + 2, th, ph: 1.3 };
     if (kind === 'nabi') return { y: 6.6, x: 0, z: 0, d: fit(4.3, 4.6) + 3, th: now.theta, ph: 1.45 };
-    if (kind === 'self') return { y: -5.6, x: 0, z: 0, d: fit(5.4, 4) + 3, th: now.theta, ph: 1.2 };
     // the person and the books below, both in view
     const top = p.y + 1.3, bottom = BOOKS - 0.8;
     return { y: (top + bottom) / 2, x: 0, z: 0, d: fit(5.4, (top - bottom) / 2 + 0.4) + 5, th: th + 0.2, ph: 1.3 };
   }
+  /** middle of one category's books */
+  private petal(group: string) {
+    const color = bookGroups.find((g) => g.id === group)!.color, m = new THREE.Vector3();
+    const list = [...this.data.items.values()].filter((i) => i.kind === 'book' && i.color === color);
+    for (const b of list) m.add(this.pos.get(b.id)!);
+    return m.divideScalar(list.length || 1);
+  }
+  /** Closer (k < 1) or further, on what is in the middle of the screen. */
+  zoom(k: number) {
+    const c = this.fly?.to ?? this.cam();
+    this.begin();
+    this.go({ ...c, d: THREE.MathUtils.clamp(c.d * k, 3.2, 58) }, 0.4);
+  }
+  /** Close view of one stop of the rail. */
+  level(n: number) {
+    this.begin();
+    const { w, h } = this.free(), full = this.host.clientHeight, tan = Math.tan((this.camera.fov * Math.PI) / 360);
+    const d = Math.max((2.7 * full) / w, (2 * full) / h) / tan + 3.5;
+    this.go({ x: 0, y: LAYER_Y[n] - (n ? 0.2 : 1), z: 0, d, th: this.cam().th, ph: 1.36 }, 0.9);
+  }
+  /** Everything in view again. */
+  home() { this.go(this.camFor(this.view.focus)); }
+  private begin() { if (!this.touched) this.onTouch(); this.touched = true; this.controls.autoRotate = false; }
+  private cam(): Cam {
+    const t = this.controls.target, s = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(t));
+    return { x: t.x, y: t.y, z: t.z, d: s.radius, ph: s.phi, th: s.theta };
+  }
   private put(c: Cam) {
+    this.hold(null);
     this.controls.target.set(c.x, c.y, c.z);
     this.camera.position.setFromSphericalCoords(c.d, c.ph, c.th).add(this.controls.target);
     this.controls.update();
   }
-  private go(to: Cam) {
-    const s = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
-    const t = this.controls.target;
-    const from: Cam = { x: t.x, y: t.y, z: t.z, d: s.radius, ph: s.phi, th: s.theta };
+  private go(to: Cam, secs = 1.3) {
+    const from = this.cam();
+    this.glide = 0;
     to = { ...to, th: from.th + Math.atan2(Math.sin(to.th - from.th), Math.cos(to.th - from.th)) };
     if (this.calm) { this.put(to); return; }
-    this.fly = { t: 0, from, to };
+    this.fly = { t: 0, from, to, secs };
   }
 
   private resize() {
@@ -501,11 +618,16 @@ export class MapScene {
     const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
     if (!this.calm) this.time.value += dt;
     if (this.fly) {
-      const f = this.fly; f.t = Math.min(1, f.t + dt / 1.3);
+      const f = this.fly; f.t = Math.min(1, f.t + dt / f.secs);
       const e = f.t < 0.5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2, mix = (k: keyof Cam) => f.from[k] + (f.to[k] - f.from[k]) * e;
       this.put({ x: mix('x'), y: mix('y'), z: mix('z'), d: mix('d'), th: mix('th'), ph: mix('ph') });
       if (f.t === 1) this.fly = null;
-    } else this.controls.update(dt);
+    } else {
+      if (!this.fingers.size && Math.abs(this.glide) > 0.4 && !this.calm) { this.slide(this.glide); this.glide *= 0.9; }
+      if (this.fingers.size === 2 && !this.view.books) { const ph = this.cam().ph; this.hold(ph + (this.tilt() - ph) * Math.min(1, dt * 4)); }
+      this.controls.update(dt);
+      this.fence();
+    }
     const fog = this.scene.fog as THREE.Fog, far = this.camera.position.distanceTo(this.controls.target);
     fog.near = far - 1; fog.far = far + 20;
     this.renderer.render(this.scene, this.camera);

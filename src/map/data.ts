@@ -40,7 +40,7 @@ export const LAYERS = ['', 'الصحابة', 'التابعون', 'الأئمة',
 
 /** The site's category colours, lightened to show on the dark background. */
 const CAT: Record<string, string> = { zuhd: '#6FB592', akhira: '#A78BC9', quran: '#5FAFC6', asma: '#E0B04E', ibadat: '#D08A68', hadith: '#D77474', family: '#9DBB62', turath: '#8FA3BE' };
-export const bookGroups = categories.map((c) => ({ id: c.id, label: c.label, color: CAT[c.id] }));
+export const bookGroups = categories.map((c) => ({ id: c.id, label: c.label, short: c.id === 'turath' ? 'أعمال على التراث' : c.label, color: CAT[c.id] }));
 
 const layerOf = (p: RawPerson) => {
   if (p.d === null) return Number(p.l.slice(1));

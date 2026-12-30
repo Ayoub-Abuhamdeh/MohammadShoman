@@ -9,7 +9,10 @@ html, body { height: 100%; overflow: hidden; }
 .m-label.is-nabi { font-size: 30px; font-weight: 700; line-height: 1.6; color: #FFF3D2; text-shadow: 0 0 14px #6b5420, 0 0 3px #3a2d10; }
 .m-label.is-self { font-size: 14px; }
 .m-label.is-src { font-size: 13px; color: #A9DCC2; }
-.m-label.is-book { font-size: 13px; color: #E9DDBE; max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+.m-label.is-book { font-size: 13px; line-height: 1.35; color: #E9DDBE; width: max-content; max-width: 150px; white-space: normal; text-align: center; }
+.m-label.is-group { font: 600 13px/1.5 'Noto Naskh Arabic', NaskhFallback, serif; padding: 4px 11px; border-radius: 15px; border: 1px solid var(--c); background: rgba(15, 26, 21, .88); color: var(--c); text-shadow: none; }
+.m-label.is-group.on { pointer-events: auto; opacity: 1; }
+.m-zooms, .m-rail { display: none; }
 .m-label.is-chain { font-size: 13px; }
 .m-label.is-layer { font: 600 14px/1.7 'Noto Naskh Arabic', NaskhFallback, serif; color: #C9A24A; }
 .m-label.hot { color: #FFD98A; opacity: 1; }
@@ -104,12 +107,22 @@ html, body { height: 100%; overflow: hidden; }
   .m-chips { width: auto; margin-inline: -12px; padding-inline: 12px; max-width: none; }
   .m-label { font-size: 13px; }
   .m-label.is-nabi { font-size: 24px; }
-  .m-label.is-src, .m-label.is-book, .m-label.is-chain { font-size: 12px; }
-  .m-foot { padding-inline: 14px; }
+  .m-label.is-src, .m-label.is-chain { font-size: 12px; }
+  .m-label.is-book { font-size: 12.5px; max-width: 112px; }
+  .m-foot { padding-inline: 14px; transition: opacity .3s; }
+  .is-used .m-foot { opacity: 0; }
+  .m-zooms { position: absolute; z-index: 3; left: 10px; bottom: calc(var(--sheet) + 10px); display: flex; gap: 8px; font-size: 22px; line-height: 1; }
+  .m-page:not(.has-panel):not(.is-used) .m-zooms { bottom: 122px; }
+  .m-rail { position: absolute; z-index: 2; left: 0; top: 50%; transform: translateY(-50%); display: grid; pointer-events: none; direction: ltr; }
+  .m-rail button { display: flex; align-items: center; gap: 8px; height: 44px; padding-left: 13px; pointer-events: auto; min-width: 40px; }
+  .m-rail i { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gold); background: #15241D; }
+  .m-rail span { display: none; }
+  .m-rail [aria-current] i { width: 13px; height: 13px; margin-inline: -2px; background: var(--gold); }
+  .m-rail [aria-current] span { display: block; font-size: 13px; font-weight: 600; color: #17130a; background: var(--gold); border-radius: 12px; padding: 1px 10px; white-space: nowrap; }
   .m-foot p { font-size: 14px; }
   .m-foot ul { font-size: 13px; }
-  .m-panel { inset: auto 0 0; width: auto; height: 50dvh; border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
-  .m-panel.is-folded { height: 64px; }
+  .m-panel { inset: auto 0 0; width: auto; height: var(--sheet); border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
+  .m-panel .m-bar { touch-action: none; }
   .m-bar { position: relative; padding: 12px 14px 8px; }
   .m-panel .m-bar h2 { font-size: 20px; }
   .m-fold { display: block; position: absolute; inset: 0 0 0 64px; z-index: 1; }
