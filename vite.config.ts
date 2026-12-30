@@ -111,7 +111,7 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate' && url.origin === location.origin) {
     e.respondWith(
       fetch(req)
-        .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(V).then((c) => c.put('./', copy)); } return res; })
+        .then((res) => { if (res.ok && !url.pathname.endsWith('/map.html')) { const copy = res.clone(); caches.open(V).then((c) => c.put('./', copy)); } return res; })
         .catch(() => caches.match('./', { cacheName: V, ignoreVary: true })),
     );
     return;
