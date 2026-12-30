@@ -1,12 +1,30 @@
 import { useEffect, useMemo, useState } from 'react';
 import { libraryTitles, type LibraryTitle } from '../data/books';
+import { baseTitle, bookCount } from '../data/stats';
 import { openPage } from '../lib/pageLink';
 import { loadText, search, type BookHits } from '../lib/textSearch';
 
 type Data = Awaited<ReturnType<typeof loadText>>;
-const MAX_BOOKS = 40;
+/** Shown at first; «عرض» buttons bring the rest, so nothing found stays hidden. */
+const BOOKS_STEP = 40, PAGES_FIRST = 3, PAGES_STEP = 50;
 /** Arabic count words: 1 صفحة واحدة, 2 صفحتان, 3–10 صفحات, 11+ صفحة. */
+const booksWord = (n: number) => (n === 1 ? 'كتاب واحد' : n === 2 ? 'كتابين' : n <= 10 ? n + ' كتب' : n + ' كتاباً');
 const pagesWord = (n: number) => (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? n + ' صفحات' : n + ' صفحة');
+
+/** Which books the search covers. Counted from the loaded text, so it stays true when books are added. */
+function Coverage({ data }: { data: Data }) {
+  const { count, missing } = useMemo(() => {
+    const has = new Set(data.books.map((b) => b.s));
+    const count = new Set(libraryTitles.filter((t) => has.has(t.slug)).map((t) => baseTitle(t.title))).size;
+    return { count, missing: libraryTitles.filter((t) => !has.has(t.slug)).map((t) => `«${t.title}»`) };
+  }, [data]);
+  return (
+    <p role="note" className="mb-4 rounded-lg border px-4 py-2.5 text-sm leading-7" style={{ borderColor: 'var(--gold)', background: 'var(--bg-2)' }}>
+      <b className="gold">تنبيه: </b>
+      {missing.length ? <>البحث يشمل نصوص {count} كتاباً من {bookCount}، ولا يشمل: {missing.join('، ')}.</> : <>البحث يشمل نصوص كتب المكتبة كلها، وعددها {bookCount} كتاباً.</>}
+    </p>
+  );
+}
 
 /** «داخل الكتب»: results of a search in the books' text, by book, with the page and a few words around each match. */
 export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: LibraryTitle, el: Element) => void }) {
@@ -14,27 +32,33 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
   const [error, setError] = useState(false);
   const [dq, setDq] = useState(q);
 
+  const [books, setBooks] = useState(BOOKS_STEP);
+  const [open, setOpen] = useState<Record<string, number>>({}); // slug -> pages shown
+
   useEffect(() => { loadText().then(setData, () => setError(true)); }, []);
   useEffect(() => { const t = setTimeout(() => setDq(q), 250); return () => clearTimeout(t); }, [q]);
 
   const results: BookHits[] = useMemo(() => (data ? search(data, dq) : []), [data, dq]);
+  useEffect(() => { setBooks(BOOKS_STEP); setOpen({}); }, [dq]);
   const bySlug = useMemo(() => new Map(libraryTitles.map((t) => [t.slug, t])), []);
   const pages = results.reduce((n, r) => n + r.count, 0);
 
   if (error) return <p className="py-10 text-center muted">تعذّر تحميل نصوص الكتب. تحقق من الاتصال وأعد المحاولة.</p>;
   if (!data) return <p className="py-10 text-center muted" aria-live="polite">جارٍ تحميل نصوص الكتب… (مرة واحدة فقط)</p>;
-  if (dq.trim().length < 2) return <p className="py-10 text-center leading-8 muted">اكتب كلمة أو عبارة (حرفان على الأقل) للبحث داخل {data.books.length} كتاباً.</p>;
-  if (!results.length) return <p className="py-10 text-center muted" aria-live="polite">لا توجد نتائج داخل الكتب.</p>;
+  if (dq.trim().length < 2) return <><Coverage data={data} /><p className="py-10 text-center leading-8 muted">اكتب كلمة أو عبارة (حرفان على الأقل) للبحث داخل نصوص الكتب.</p></>;
+  if (!results.length) return <><Coverage data={data} /><p className="py-10 text-center muted" aria-live="polite">لا توجد نتائج داخل الكتب.</p></>;
 
   return (
     <div>
+      <Coverage data={data} />
       <p className="mb-4 text-sm muted" aria-live="polite">
-        وُجدت في {results.length} كتاباً، {pages} صفحة.{results.length > MAX_BOOKS ? ` تُعرض أول ${MAX_BOOKS} كتاباً.` : ''}
+        وُجدت في {booksWord(results.length)}، {pagesWord(pages)}.{results.length > books ? ` المعروض الآن أول ${books} كتاباً، والباقي بزر «عرض المزيد من الكتب» في الأسفل.` : ''}
       </p>
       <ul className="space-y-4">
-        {results.slice(0, MAX_BOOKS).map((r) => {
+        {results.slice(0, books).map((r) => {
           const t = bySlug.get(r.slug);
           if (!t) return null;
+          const n = open[r.slug] ?? PAGES_FIRST;
           return (
             <li key={r.slug} className="card p-4 md:p-5">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -44,7 +68,7 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
                 <span className="text-xs muted">{pagesWord(r.count)}</span>
               </div>
               <ul className="space-y-1.5 text-sm leading-7">
-                {r.hits.map((h) => (
+                {r.hits.slice(0, n).map((h) => (
                   <li key={h.page}>
                     <button type="button" aria-haspopup="dialog" aria-label={`افتح صفحة ${h.page} من ${t.title}`}
                       onClick={() => t.driveUrl && openPage({ title: t.title, driveUrl: t.driveUrl, page: h.page })}
@@ -56,10 +80,20 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
                   </li>
                 ))}
               </ul>
+              {r.count > n && (
+                <button type="button" className="mt-2 min-h-11 text-sm font-semibold gold hover:underline" onClick={() => setOpen((o) => ({ ...o, [r.slug]: n + PAGES_STEP }))}>
+                  {r.count - n > PAGES_STEP ? `عرض ${PAGES_STEP} صفحة أخرى (الباقي ${r.count - n})` : `عرض باقي الصفحات (${r.count - n})`}
+                </button>
+              )}
             </li>
           );
         })}
       </ul>
+      {results.length > books && (
+        <div className="mt-4 text-center">
+          <button type="button" className="btn-ghost max-sm:w-full max-sm:justify-center" onClick={() => setBooks((x) => x + BOOKS_STEP)}>عرض المزيد من الكتب (الباقي {results.length - books})</button>
+        </div>
+      )}
       <p className="mt-4 text-xs muted">* النصوص مقروءة آلياً من صفحات الكتب، فقد تفوت بعض الكلمات أو يظهر فيها خطأ. رقم الصفحة هو رقمها في ملف الكتاب.</p>
     </div>
   );

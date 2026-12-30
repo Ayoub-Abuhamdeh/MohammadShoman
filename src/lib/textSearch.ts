@@ -25,29 +25,26 @@ export function loadText(): Promise<Loaded> {
 export interface Hit { page: number; before: string; match: string; after: string }
 export interface BookHits { slug: string; count: number; hits: Hit[] }
 
-/** Up to `perBook` snippets per book; books with the most matching pages first. */
-export function search(data: Loaded, q: string, perBook = 3): BookHits[] {
+/** Every matching page of every book; books with the most matching pages first. */
+export function search(data: Loaded, q: string): BookHits[] {
   const fq = foldQuery(q);
   if (fq.length < 2) return [];
   const out: BookHits[] = [];
   data.books.forEach((b, bi) => {
-    let count = 0; const hits: Hit[] = [];
+    const hits: Hit[] = [];
     data.folded[bi].forEach((page, pi) => {
       const i = page.indexOf(fq);
       if (i < 0) return;
-      count++;
-      if (hits.length < perBook) {
-        const src = b.p[pi];
-        const a = Math.max(0, i - 60), z = Math.min(src.length, i + fq.length + 60);
-        hits.push({
-          page: pi + 1,
-          before: (a > 0 ? '…' : '') + src.slice(a, i).replace(/\s+/g, ' '),
-          match: src.slice(i, i + fq.length),
-          after: src.slice(i + fq.length, z).replace(/\s+/g, ' ') + (z < src.length ? '…' : ''),
-        });
-      }
+      const src = b.p[pi];
+      const a = Math.max(0, i - 60), z = Math.min(src.length, i + fq.length + 60);
+      hits.push({
+        page: pi + 1,
+        before: (a > 0 ? '…' : '') + src.slice(a, i).replace(/\s+/g, ' '),
+        match: src.slice(i, i + fq.length),
+        after: src.slice(i + fq.length, z).replace(/\s+/g, ' ') + (z < src.length ? '…' : ''),
+      });
     });
-    if (count) out.push({ slug: b.s, count, hits });
+    if (hits.length) out.push({ slug: b.s, count: hits.length, hits });
   });
   return out.sort((x, y) => y.count - x.count);
 }

@@ -127,7 +127,7 @@ export default function SearchSection() {
 
       <div data-lenis-prevent={full || undefined} className={full ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6' : ''}>
       {!nq ? (
-        <p className="mt-3 text-center text-sm muted">{bookCount} كتاباً. اكتب أي كلمة من العنوان.</p>
+        <p className="mt-3 text-center text-sm muted">{bookCount} كتاباً. اكتب أي كلمة من العنوان، أو كلمة للبحث عنها داخل نصوص الكتب.</p>
       ) : (
         <div className="mt-3" onTouchMove={hideKeyboard}>
           {inside ? (
