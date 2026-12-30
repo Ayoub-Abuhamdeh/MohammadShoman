@@ -6,8 +6,8 @@ import react from '@vitejs/plugin-react';
 import { featuredBooks, libraryTitles } from './src/data/books';
 import { profile } from './src/data/profile';
 
-/** The live address. Update it if the site moves to its own domain (also og: tags in index.html and public/robots.txt). */
-const SITE = 'https://ayoub-abuhamdeh.github.io/MohammadShoman/';
+/** The live address (also in the og: tags in index.html, Header.tsx and PrintList.tsx). The domain itself is set in GitHub: Settings > Pages. */
+const SITE = 'https://mohammad-shoman.com/';
 
 /**
  * Helps Google: writes the author and the full book list into the page as structured data

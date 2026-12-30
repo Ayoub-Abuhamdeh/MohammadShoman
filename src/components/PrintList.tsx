@@ -8,7 +8,7 @@ import { profile } from '../data/profile';
  * «طباعة القائمة»: a clean list of every book, by topic, for printing or "Save as PDF".
  * The sheet is drawn only while printing (html.printing-list), so the page itself never shows it.
  */
-const SITE = 'ayoub-abuhamdeh.github.io/MohammadShoman';
+const SITE = 'mohammad-shoman.com';
 
 export function usePrintList() {
   const [on, setOn] = useState(false);

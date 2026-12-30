@@ -33,7 +33,7 @@ function InstallButton() {
   );
 }
 
-const SITE_URL = 'https://ayoub-abuhamdeh.github.io/MohammadShoman/'; // same as the canonical link in index.html
+const SITE_URL = 'https://mohammad-shoman.com/'; // same as the canonical link in index.html
 
 /** Shares the site itself: the phone's own share menu where there is one, otherwise copies the link. */
 function ShareButton() {
