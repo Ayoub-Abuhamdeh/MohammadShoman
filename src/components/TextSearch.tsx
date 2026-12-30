@@ -19,10 +19,22 @@ function Coverage({ data }: { data: Data }) {
     return { count, missing: libraryTitles.filter((t) => !has.has(t.slug)).map((t) => `«${t.title}»`) };
   }, [data]);
   return (
-    <p role="note" className="mb-4 rounded-lg border px-4 py-2.5 text-sm leading-7" style={{ borderColor: 'var(--gold)', background: 'var(--bg-2)' }}>
-      <b className="gold">تنبيه: </b>
-      {missing.length ? <>البحث يشمل نصوص {count} كتاباً من {bookCount}، ولا يشمل: {missing.join('، ')}.</> : <>البحث يشمل نصوص كتب المكتبة كلها، وعددها {bookCount} كتاباً.</>}
-    </p>
+    <aside role="note" aria-label="تنبيه" className="relative mb-5 overflow-hidden rounded-2xl border p-1" style={{ borderColor: 'var(--gold)', background: 'var(--card)' }}>
+      <div className="flex items-center gap-4 rounded-xl border px-4 py-3" style={{ borderColor: 'color-mix(in srgb, var(--gold) 35%, transparent)', background: 'linear-gradient(to left, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%)' }}>
+        {/* eight-pointed star with an open book */}
+        <svg viewBox="0 0 56 56" className="h-14 w-14 shrink-0" fill="none" aria-hidden="true">
+          <g fill="var(--gold)"><rect x="10" y="10" width="36" height="36" rx="2" /><rect x="10" y="10" width="36" height="36" rx="2" transform="rotate(45 28 28)" /></g>
+          <circle cx="28" cy="28" r="16.5" stroke="var(--card)" strokeWidth="1.2" />
+          <path d="M28 22.5c-2.6-2-5.8-2.6-9-2.3v13.6c3.2-.3 6.4.3 9 2.3 2.6-2 5.8-2.6 9-2.3V20.2c-3.2-.3-6.4.3-9 2.3zm0 0v13.6" stroke="var(--card)" strokeWidth="2" strokeLinejoin="round" />
+        </svg>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-lg font-bold leading-8" style={{ color: 'var(--accent)' }}>
+            {missing.length ? <>البحث يشمل {count} كتاباً من {bookCount}</> : <>البحث يشمل كتب المكتبة كلها ({bookCount} كتاباً)</>}
+          </p>
+          {missing.length > 0 && <p className="text-sm leading-7 muted">{missing.length === 1 ? 'لم يُضف نصّه بعد' : 'لم تُضف نصوصها بعد'}: {missing.join('، ')}</p>}
+        </div>
+      </div>
+    </aside>
   );
 }
 
