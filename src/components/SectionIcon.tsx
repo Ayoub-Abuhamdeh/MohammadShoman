@@ -24,7 +24,9 @@ const hole = (x: number, y: number, r: number) =>
   `M${starPoints(8, r, r * 0.6).trim().split(/\s+/).map((p) => { const [a, b] = p.split(',').map(Number); return `${(a + x).toFixed(2)} ${(b + y).toFixed(2)}`; }).join(' L')} Z`;
 
 /** Solid shapes on a 24 × 24 grid. */
-const shapes: Record<SectionId, ReactNode> = {
+const shapes: Record<SectionId | 'map', ReactNode> = {
+  // people and books joined by threads, one star at the top
+  map: <>{star(12, 4.4, 4.2)}<path d="M11.3 8 H12.7 V12 H11.3 Z M9.6 7.2 L10.7 8.1 L6 14.6 L4.8 13.8 Z M14.4 7.2 L13.3 8.1 L18 14.6 L19.2 13.8 Z M2 14 H7.4 V22 H2 Z M9.3 12 H14.7 V22 H9.3 Z M16.6 14 H22 V22 H16.6 Z" /></>,
   // a bound book with a star on its cover
   featured: <><path fillRule="evenodd" d={`M7 2 H19 V17.5 H7 A2 2 0 0 0 7 20.5 H19 V22 H7 A3.2 3.2 0 0 1 3.8 18.8 V5.2 A3.2 3.2 0 0 1 7 2 Z ${hole(12, 9.7, 4.4)}`} /></>,
   // a lantern, to light the way in
@@ -51,6 +53,6 @@ const shapes: Record<SectionId, ReactNode> = {
   sources: <path d="M11.4 6 C9 3.8 5.4 3.2 1.6 3.6 V13.4 C5.4 13 9 13.6 11.4 15.6 Z M12.6 6 C15 3.8 18.6 3.2 22.4 3.6 V13.4 C18.6 13 15 13.6 12.6 15.6 Z M5 15 L12 18.2 L19 15 L20.2 16.6 L14.4 19.6 L19.4 21.4 L18.4 23 L12 20.6 L5.6 23 L4.6 21.4 L9.6 19.6 L3.8 16.6 Z" />,
 };
 
-export default function SectionIcon({ id, className = 'h-7 w-7' }: { id: SectionId; className?: string }) {
+export default function SectionIcon({ id, className = 'h-7 w-7' }: { id: SectionId | 'map'; className?: string }) {
   return <svg viewBox="0 0 24 24" fill="var(--gold)" aria-hidden="true" className={`shrink-0 ${className}`}>{shapes[id]}</svg>;
 }
