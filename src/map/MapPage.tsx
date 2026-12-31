@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import PageReader from '../components/PageReader';
 import { bookGroups, loadMap, type Evidence, type Item, type MapData } from './data';
@@ -105,8 +106,8 @@ export default function MapPage() {
 
       {data && !failed && (
         <div className="m-zooms">
-          <button type="button" className="m-round" onClick={() => scene.current?.zoom(0.62)} aria-label="تقريب">+</button>
-          <button type="button" className="m-round" onClick={() => scene.current?.zoom(1.6)} aria-label="إبعاد">−</button>
+          <button type="button" className="m-round" onClick={() => scene.current?.zoom(0.62)} aria-label="تقريب"><Icon name="plus" size={18} /></button>
+          <button type="button" className="m-round" onClick={() => scene.current?.zoom(1.6)} aria-label="إبعاد"><Icon name="minus" size={18} /></button>
           <button type="button" className="m-round" onClick={() => scene.current?.home()} aria-label="اعرض الكل" title="اعرض الكل">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
           </button>

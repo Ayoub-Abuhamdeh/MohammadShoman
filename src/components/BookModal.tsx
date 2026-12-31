@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -139,7 +140,7 @@ export default function BookModal({ book, onClose, items, onNavigate, handoff = 
               const t = e.changedTouches[0]; const dx = t.clientX - s0.x, dy = t.clientY - s0.y;
               if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? 1 : -1);
             }}>
-            <button ref={closeBtn} onClick={onClose} aria-label="إغلاق" className="absolute end-4 top-4 grid h-9 w-9 place-items-center rounded-full border text-lg" style={{ borderColor: 'var(--line)' }}>✕</button>
+            <button ref={closeBtn} onClick={onClose} aria-label="إغلاق" className="absolute end-4 top-4 grid h-9 w-9 place-items-center rounded-full border text-lg" style={{ borderColor: 'var(--line)' }}><Icon name="close" /></button>
             <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.div key={b.title} custom={dir}
               variants={{ enter: (d: number) => ({ x: d * -48, opacity: 0 }), center: { x: 0, opacity: 1 }, leave: (d: number) => ({ x: d * 48, opacity: 0 }) }}

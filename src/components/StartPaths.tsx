@@ -36,7 +36,8 @@ export default function StartPaths() {
                 <li key={b.slug} className="relative flex items-center gap-4 sm:flex-col sm:items-center sm:gap-3 sm:text-center">
                   <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-sm font-bold"
                     style={{ background: 'var(--gold)', color: '#1B1B1B' }} aria-hidden="true">
-                    {(i + 1).toLocaleString('ar-EG')}
+                    {/* Aref Ruqaa digits sit low in their line */}
+                    <span className="-translate-y-[3px]">{(i + 1).toLocaleString('ar-EG')}</span>
                   </span>
                   <button type="button" onClick={(e) => openBookFrom(b.slug, e.currentTarget.querySelector('[data-cover]') ?? e.currentTarget)} aria-haspopup="dialog" aria-label={`الخطوة ${i + 1}: افتح كتاب ${b.title}`}
                     className="group flex min-w-0 flex-1 items-center gap-3 text-start sm:w-full sm:flex-col sm:text-center">

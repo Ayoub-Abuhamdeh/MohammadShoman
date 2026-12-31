@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { driveId, hostedPdfs, OPEN_PAGE, type OpenPageDetail } from '../lib/pageLink';
@@ -47,7 +48,7 @@ export default function PageReader() {
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`قراءة: ${open.title}`} data-lenis-prevent className="fixed inset-0 z-[90] flex flex-col" style={{ background: 'var(--bg)' }}>
       <div className="flex items-center gap-3 border-b px-3 py-2 sm:px-5" style={{ borderColor: 'var(--line)', background: 'var(--card)' }}>
-        <button ref={btn} type="button" onClick={close} aria-label="إغلاق القراءة" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border text-lg" style={{ borderColor: 'var(--line)' }}>✕</button>
+        <button ref={btn} type="button" onClick={close} aria-label="إغلاق القراءة" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border text-lg" style={{ borderColor: 'var(--line)' }}><Icon name="close" /></button>
         <p className="min-w-0 flex-1 truncate font-display text-base font-bold sm:text-lg" style={{ color: 'var(--accent)' }}>{open.title}</p>
         <span className="shrink-0 text-sm gold" aria-live="polite">{at ? `ص ${at.n} / ${at.total}` : `ص ${open.page}`}</span>
         {own !== null && (

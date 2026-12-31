@@ -1,3 +1,4 @@
+import Icon from '../components/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { openPage } from '../lib/pageLink';
 import { bookGroups, LAYERS, type Evidence, type Item, type MapData, type Mention } from './data';
@@ -27,7 +28,7 @@ export default function Panel(props: Props) {
         onPointerMove={(e) => { const s = swipe.current, d = s ? e.clientY - s.y : 0; if (s && !s.done && (folded ? d < -24 : d > 24)) { s.done = true; onFold(); } }}>
         <button type="button" className="m-fold" onClick={() => { if (!swipe.current?.done) onFold(); }} aria-expanded={!folded} aria-label={folded ? 'افتح التفاصيل' : 'اطوِ التفاصيل'}><i /></button>
         <h2>{saw(title)}</h2>
-        <button type="button" className="m-round" onClick={() => go('')} aria-label="إغلاق">✕</button>
+        <button type="button" className="m-round" onClick={() => go('')} aria-label="إغلاق"><Icon name="close" /></button>
       </div>
       <div className="m-body" hidden={folded}><Body {...props} item={item} /></div>
     </aside>
@@ -220,7 +221,7 @@ export function Zoom({ ev, onClose }: { ev: Evidence; onClose: () => void }) {
     <dialog ref={ref} className="m-zoom" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} aria-label={`${ev.t}، صفحة ${ev.pp}`}>
       <div className="m-bar">
         <p><b>{ev.t}</b><small>الصفحة المطبوعة {ev.pp}{ev.p !== ev.pp ? `، وهي ${ev.p} في الملف` : ''}</small></p>
-        <button type="button" className="m-round" onClick={() => ref.current?.close()} aria-label="إغلاق">✕</button>
+        <button type="button" className="m-round" onClick={() => ref.current?.close()} aria-label="إغلاق"><Icon name="close" /></button>
       </div>
       <div className="m-zoom-in"><img src={`map/ev/${ev.id}.webp`} alt={ev.q} /></div>
     </dialog>

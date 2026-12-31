@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Quote } from '../data/quotes';
@@ -76,7 +77,7 @@ function QuoteImage({ q, onClose }: { q: Quote; onClose: () => void }) {
       <div role="dialog" aria-modal="true" aria-label="صورة الفائدة" data-lenis-prevent onClick={stop} className="card flex max-h-full w-full max-w-sm flex-col gap-3 overflow-y-auto p-3 text-center shadow-2xl">
         <div className="flex items-center justify-between">
           <p className="ps-2 font-display text-lg font-bold" style={{ color: 'var(--accent)' }}>صورة الفائدة</p>
-          <button ref={btn} type="button" onClick={onClose} aria-label="إغلاق" className="grid h-11 w-11 place-items-center rounded-full border" style={{ borderColor: 'var(--line)' }}>✕</button>
+          <button ref={btn} type="button" onClick={onClose} aria-label="إغلاق" className="grid h-11 w-11 place-items-center rounded-full border" style={{ borderColor: 'var(--line)' }}><Icon name="close" /></button>
         </div>
         <div className="mx-auto overflow-hidden rounded-xl" style={{ aspectRatio: '4 / 5', width: 'min(100%, 42vh)', minWidth: '12rem', background: p.from }}>
           {img && <img src={img.url} alt={quoteText(q)} className="block h-full w-full" />}

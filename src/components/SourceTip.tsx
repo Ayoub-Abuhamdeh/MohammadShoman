@@ -1,3 +1,4 @@
+import Icon from './Icon';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { sourceById, sourceHref } from '../data/sources';
@@ -102,7 +103,7 @@ export default function SourceTip({ ids }: { ids: string[]; align?: 'start' | 'e
             >
               <div className="mb-2 flex items-center justify-between">
                 <span className="font-display font-bold gold">المصدر</span>
-                <button type="button" onClick={close} aria-label="إغلاق" className="grid h-6 w-6 place-items-center rounded-full text-xs muted hover:text-[var(--fg)]">✕</button>
+                <button type="button" onClick={close} aria-label="إغلاق" className="grid h-6 w-6 place-items-center rounded-full text-xs muted hover:text-[var(--fg)]"><Icon name="close" size={12} /></button>
               </div>
               <ul className="space-y-2">
                 {list.map((s) => (

@@ -149,10 +149,10 @@ export function StageIcon({ stage, className = '' }: { stage: Stage; className?:
   return (
     <svg viewBox="0 0 48 48" className={className} role="img" aria-label={`${label}: ${STAGE_LABELS[stage]}`}
       fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {kind === 'cradle' && <path d="M8 22 Q24 40 40 22 Z M8 22 L6 18 M40 22 L42 18 M14 34 L10 42 M34 34 L38 42 M8 42 L40 42" />}
+      {kind === 'cradle' && <path transform="translate(0 -6)" d="M8 22 Q24 40 40 22 Z M8 22 L6 18 M40 22 L42 18 M14 34 L10 42 M34 34 L38 42 M8 42 L40 42" />}
       {kind === 'pen' && <path d="M34 6 L42 14 L18 38 L8 40 L10 30 Z M30 10 L38 18 M10 30 L18 38" />}
       {kind === 'book' && <path d="M6 12 Q15 8 24 13 Q33 8 42 12 L42 38 Q33 34 24 39 Q15 34 6 38 Z M24 13 L24 39" />}
-      {kind === 'write' && <path d="M8 8 L30 8 L30 42 L8 42 Z M13 16 L25 16 M13 22 L25 22 M13 28 L20 28 M42 14 L26 34 L24 40 L30 37 L46 18 Z" />}
+      {kind === 'write' && <path transform="translate(-3 0)" d="M8 8 L30 8 L30 42 L8 42 Z M13 16 L25 16 M13 22 L25 22 M13 28 L20 28 M42 14 L26 34 L24 40 L30 37 L46 18 Z" />}
     </svg>
   );
 }
