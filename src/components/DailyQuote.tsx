@@ -3,24 +3,23 @@ import { quotes } from '../data/quotes';
 import QuoteActions from './QuoteActions';
 import { openBookFrom } from '../lib/bookLink';
 import SectionIcon from './SectionIcon';
-
-/** A different passage on each visit (never the same one twice in a row). */
-function firstIndex() {
-  let last = -1;
-  try { last = Number(localStorage.getItem('quoteLast') ?? -1); } catch { /* ignore */ }
-  let i = Math.floor(Math.random() * quotes.length);
-  if (i === last) i = (i + 1) % quotes.length;
-  try { localStorage.setItem('quoteLast', String(i)); } catch { /* ignore */ }
-  return i;
-}
+import { firstQuote, newQuote, quoteIds, useSeen } from '../lib/quoteHistory';
 
 /** «فائدة»: a short passage from one of his books, with the book and page. */
 export default function DailyQuote() {
-  const [i, setI] = useState(firstIndex);
+  const [id, setId] = useState(firstQuote);
+  const seen = useSeen();
+  const i = quoteIds.indexOf(id);
   const q = quotes[i];
-  const go = (d: number) => setI((n) => (n + d + quotes.length) % quotes.length);
-  /** Any other فائدة, picked at random. */
-  const random = () => setI((n) => { const r = Math.floor(Math.random() * (quotes.length - 1)); return r >= n ? r + 1 : r; });
+  /** Place among the passages this visitor has seen in this round. */
+  const at = seen.indexOf(id);
+  const pos = at < 0 ? seen.length : at + 1;
+  const random = () => setId(newQuote());
+  /** Back: through what was already seen. Forward: the same way back, then one not seen yet. */
+  const go = (d: number) => {
+    if (d > 0) setId(at >= 0 && at < seen.length - 1 ? seen[at + 1] : newQuote());
+    else if (at > 0) setId(seen[at - 1]);
+  };
   // swipe left/right on phones
   const x0 = useRef<number | null>(null);
   const open = (e: React.MouseEvent<HTMLButtonElement>) => openBookFrom(q.book.slug, e.currentTarget);
@@ -51,11 +50,11 @@ export default function DailyQuote() {
         </div>
         <div className="mt-5"><QuoteActions q={q} /></div>
         <div className="mt-4 flex items-center justify-center gap-2 sm:gap-3">
-          <button type="button" onClick={() => go(-1)} aria-label="الفائدة السابقة" className="btn-ghost h-9 w-9 shrink-0 justify-center rounded-full" style={{ padding: 0 }}>
+          <button type="button" onClick={() => go(-1)} disabled={at <= 0} aria-label="الفائدة السابقة" className="btn-ghost disabled:opacity-40 h-9 w-9 shrink-0 justify-center rounded-full" style={{ padding: 0 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
           </button>
-          <span className="min-w-[4.5rem] text-center text-sm tabular-nums muted" aria-label={`الفائدة ${i + 1} من ${quotes.length}`}>
-            <span className="font-bold gold">{i + 1}</span> / {quotes.length}
+          <span className="min-w-[4.5rem] text-center text-sm tabular-nums muted" aria-label={`الفائدة ${pos} من ${quotes.length}`}>
+            <span className="font-bold gold">{pos}</span> / {quotes.length}
           </span>
           <button type="button" onClick={() => go(1)} aria-label="الفائدة التالية" className="btn-ghost h-9 w-9 shrink-0 justify-center rounded-full" style={{ padding: 0 }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { quotes } from '../data/quotes';
+import type { Quote } from '../data/quotes';
+import { welcomeQuote } from '../lib/quoteHistory';
 import Basmala from './Basmala';
 import QuoteActions from './QuoteActions';
 import { INTRO_DONE } from './IntroLoader';
@@ -9,7 +10,7 @@ import { lockScroll, unlockScroll } from '../lib/scroll';
 
 const KEY = 'welcomeShown';
 /** Short passages only: the box should be read in a few seconds. */
-const short = quotes.filter((q) => q.text.length <= 140);
+const short = (q: Quote) => q.text.length <= 140;
 
 /**
  * On entering the site: one short فائدة in a small box, read it, close it, go in.
@@ -17,13 +18,13 @@ const short = quotes.filter((q) => q.text.length <= 140);
  */
 export default function WelcomeQuote() {
   const [open, setOpen] = useState(false);
-  const [q] = useState(() => short[Math.floor(Math.random() * short.length)]);
+  const [q, setQ] = useState<Quote | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     try { if (sessionStorage.getItem(KEY) || location.hash.startsWith('#book=')) return; } catch { return; }
     let t = 0;
-    const show = () => { t = window.setTimeout(() => { try { sessionStorage.setItem(KEY, '1'); } catch { /* ignore */ } setOpen(true); }, 450); };
+    const show = () => { t = window.setTimeout(() => { try { sessionStorage.setItem(KEY, '1'); } catch { /* ignore */ } setQ(welcomeQuote(short)); setOpen(true); }, 450); };
     if ((window as Window & { __introDone?: boolean }).__introDone) show();
     else window.addEventListener(INTRO_DONE, show, { once: true });
     return () => { window.removeEventListener(INTRO_DONE, show); clearTimeout(t); };
@@ -40,7 +41,7 @@ export default function WelcomeQuote() {
 
   return createPortal(
     <AnimatePresence>
-      {open && (
+      {open && q && (
         <motion.div className="fixed inset-0 z-[90] grid place-items-center p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
           onClick={() => setOpen(false)}>
           <div className="absolute inset-0 bg-black/55 backdrop-blur-[3px]" aria-hidden="true" />
