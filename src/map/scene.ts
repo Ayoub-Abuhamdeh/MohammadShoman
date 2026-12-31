@@ -59,7 +59,7 @@ export class MapScene {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 768 ? 1.75 : 2));
     const cv = this.renderer.domElement;
     cv.setAttribute('role', 'img');
-    cv.setAttribute('aria-label', 'خريطة ثلاثية الأبعاد للصلات. كل ما فيها متاح أيضاً من البحث والقوائم.');
+    cv.setAttribute('aria-label', 'خريطة ثلاثية الأبعاد للصلات. كل ما فيها متاح أيضًا من البحث والقوائم.');
     host.appendChild(cv);
 
     this.scene.background = backdrop();

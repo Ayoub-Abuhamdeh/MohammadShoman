@@ -8,7 +8,7 @@ type Data = Awaited<ReturnType<typeof loadText>>;
 /** Shown at first; «عرض» buttons bring the rest, so nothing found stays hidden. */
 const BOOKS_STEP = 40, PAGES_FIRST = 3, PAGES_STEP = 50;
 /** Arabic count words: 1 صفحة واحدة, 2 صفحتان, 3–10 صفحات, 11+ صفحة. */
-const booksWord = (n: number) => (n === 1 ? 'كتاب واحد' : n === 2 ? 'كتابين' : n <= 10 ? n + ' كتب' : n + ' كتاباً');
+const booksWord = (n: number) => (n === 1 ? 'كتاب واحد' : n === 2 ? 'كتابين' : n <= 10 ? n + ' كتب' : n + ' كتابًا');
 const pagesWord = (n: number) => (n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? n + ' صفحات' : n + ' صفحة');
 
 /** Which books the search covers. Counted from the loaded text, so it stays true when books are added. */
@@ -29,7 +29,7 @@ function Coverage({ data }: { data: Data }) {
         </svg>
         <div className="min-w-0 flex-1">
           <p className="font-display text-lg font-bold leading-8" style={{ color: 'var(--accent)' }}>
-            {missing.length ? <>البحث يشمل {count} كتاباً من {bookCount}</> : <>البحث يشمل كتب المكتبة كلها ({bookCount} كتاباً)</>}
+            {missing.length ? <>البحث يشمل {count} كتابًا من {bookCount}</> : <>البحث يشمل كتب المكتبة كلها ({bookCount} كتابًا)</>}
           </p>
           {missing.length > 0 && <p className="text-sm leading-7 muted">{missing.length === 1 ? 'لم يُضف نصّه بعد' : 'لم تُضف نصوصها بعد'}: {missing.join('، ')}</p>}
         </div>
@@ -67,7 +67,7 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
     <div>
       <Coverage data={data} />
       <p className="mb-4 text-sm muted" aria-live="polite">
-        وُجدت في {booksWord(found)}، {pagesWord(pages)}.{results.length > books ? ` المعروض الآن أول ${shown} كتاباً، والباقي بزر «عرض المزيد من الكتب» في الأسفل.` : ''}
+        وُجدت في {booksWord(found)}، {pagesWord(pages)}.{results.length > books ? ` المعروض الآن أول ${shown} كتابًا، والباقي بزر «عرض المزيد من الكتب» في الأسفل.` : ''}
       </p>
       <ul className="space-y-4">
         {results.slice(0, books).map((r) => {
@@ -109,7 +109,7 @@ export default function TextSearch({ q, onOpen }: { q: string; onOpen: (t: Libra
           <button type="button" className="btn-ghost max-sm:w-full max-sm:justify-center" onClick={() => setBooks((x) => x + BOOKS_STEP)}>عرض المزيد من الكتب{found > shown ? ` (الباقي ${found - shown})` : ''}</button>
         </div>
       )}
-      <p className="mt-4 text-xs muted">* النصوص مقروءة آلياً من صفحات الكتب، فقد تفوت بعض الكلمات أو يظهر فيها خطأ. رقم الصفحة هو رقمها في ملف الكتاب.</p>
+      <p className="mt-4 text-xs muted">* النصوص مقروءة آليًا من صفحات الكتب، فقد تفوت بعض الكلمات أو يظهر فيها خطأ. رقم الصفحة هو رقمها في ملف الكتاب.</p>
     </div>
   );
 }

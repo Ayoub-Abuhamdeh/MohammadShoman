@@ -236,7 +236,7 @@ function SwipeTimeline() {
         <LifeCharacter stage={timeline[active].stage} progress={active / (timeline.length - 1)} className="h-full w-full" />
       </div>
       <div className="mx-5 mb-4 h-px bg-gold/70" />
-      <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[10vw] pb-4" tabIndex={0} aria-label="الخط الزمني، اسحب أفقياً">
+      <div ref={scroller} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-[10vw] pb-4" tabIndex={0} aria-label="الخط الزمني، اسحب أفقيًا">
         {timeline.map((e) => (
           <div key={e.id} data-card className="w-[80vw] shrink-0 snap-center">
             <Card e={e} compact />

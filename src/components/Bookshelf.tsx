@@ -96,7 +96,7 @@ export default function Bookshelf() {
             ) : <div className="grid h-full place-items-center text-ivory/70">…</div>}
           </div>
           {/* keyboard access to the 3D books */}
-          <div className="mt-4 flex flex-wrap gap-2" aria-label="اختر كتاباً من الرف">
+          <div className="mt-4 flex flex-wrap gap-2" aria-label="اختر كتابًا من الرف">
             {featuredBooks.map((b) => (
               <motion.button key={b.id} whileHover={{ y: -2 }}
                 onFocus={() => setHovered(b.id)} onBlur={() => setHovered(null)}

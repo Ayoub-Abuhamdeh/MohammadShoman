@@ -19,7 +19,7 @@ export default function Fields({ onPick }: { onPick: (id: CategoryId) => void })
           const size = 130 + Math.sqrt(counts[c.id] / max) * 120;
           return (
             <motion.button key={c.id} onClick={() => onPick(c.id)}
-              aria-label={`${c.label}: ${counts[c.id]} عنواناً. اعرضها في المكتبة`}
+              aria-label={`${c.label}: ${counts[c.id]} عنوانًا. اعرضها في المكتبة`}
               initial={{ opacity: 0, scale: 0.4, rotate: -90 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true }}
               animate={reduce || !onScreen ? { y: 0 } : { y: [0, -8, 0] }}
               transition={{ opacity: { delay: i * 0.08 }, scale: { delay: i * 0.08, type: 'spring' }, rotate: { delay: i * 0.08, duration: 0.9 }, y: { duration: 4 + (i % 3), repeat: Infinity, ease: 'easeInOut' } }}

@@ -24,7 +24,7 @@ export default function Publishers() {
         ))}
       </div>
       <p className="mt-6 flex items-center gap-2 text-sm muted">
-        بيت الأفكار: ذُكر سنة 2005 ناشراً لكتابين تحت الطبع. <SourceTip ids={['S1']} />
+        بيت الأفكار: ذُكر سنة 2005 ناشرًا لكتابين تحت الطبع. <SourceTip ids={['S1']} />
       </p>
     </section>
   );

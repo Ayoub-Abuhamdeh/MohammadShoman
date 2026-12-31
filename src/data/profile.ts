@@ -11,7 +11,7 @@ export const profile = {
   noorDescription: 'باحث وكاتب',
   stats: [
     { value: 1988, prefix: '', label: 'سنة أول كتاب', sourceIds: ['S1'] },
-    { value: writingYears, prefix: '', label: 'عاماً من التأليف (هجرياً)', sourceIds: ['S1', 'S2', 'S3', 'S4'] },
+    { value: writingYears, prefix: '', label: 'عامًا من التأليف (هجريًا)', sourceIds: ['S1', 'S2', 'S3', 'S4'] },
     { value: pageCount, prefix: '+', label: 'صفحة من تأليفه', sourceIds: ['S1', 'S2', 'S3', 'S4'] },
     { value: 2, prefix: '', label: 'شيخان بارزان (عبد الله عزام، الألباني)', sourceIds: ['S1'] },
   ],

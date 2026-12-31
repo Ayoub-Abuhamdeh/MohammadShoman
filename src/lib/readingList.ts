@@ -6,7 +6,7 @@ import { libraryTitles, type FeaturedBook, type LibraryTitle } from '../data/boo
  * No account, nothing is sent anywhere.
  */
 export type ListStatus = 'later' | 'read';
-export const STATUS_TEXT: Record<ListStatus, string> = { later: 'أقرؤه لاحقاً', read: 'قرأته' };
+export const STATUS_TEXT: Record<ListStatus, string> = { later: 'أقرؤه لاحقًا', read: 'قرأته' };
 
 const KEY = 'readingList';
 type Store = Record<string, ListStatus>;

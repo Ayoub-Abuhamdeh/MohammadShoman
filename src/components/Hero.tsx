@@ -54,7 +54,7 @@ export default function Hero() {
   const info = [
     { k: 'وُلد في', v: `عمّان، ${profile.birth.gregorian}`, s: `(${profile.birth.hijri})`, ids: ['S1'] },
     { k: 'أصله من', v: profile.origin, s: '', ids: ['S1'] },
-    { k: 'مؤلفاته', v: `${bookCount} كتاباً`, s: 'في المكتبة', ids: ['S1', 'S2', 'S3', 'S4'] },
+    { k: 'مؤلفاته', v: `${bookCount} كتابًا`, s: 'في المكتبة', ids: ['S1', 'S2', 'S3', 'S4'] },
   ];
 
   return (

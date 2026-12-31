@@ -14,7 +14,7 @@ export default function StartPaths() {
   return (
     <section id="paths" aria-labelledby="paths-title" className="section scroll-mt-16 !pt-6">
       <h3 id="paths-title" className="mb-2 flex items-center gap-2.5 font-display text-2xl font-bold gold"><SectionIcon id="paths" />من أين أبدأ؟</h3>
-      <p className="mb-5 muted">اختر موضوعاً، ثم ابدأ بالكتاب الأول.</p>
+      <p className="mb-5 muted">اختر موضوعًا، ثم ابدأ بالكتاب الأول.</p>
 
       <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="مسارات القراءة">
         {readingPaths.map((p) => (

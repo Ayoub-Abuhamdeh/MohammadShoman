@@ -95,7 +95,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
   return (
     <section id="library" aria-labelledby="library-title" className="section scroll-mt-4 pt-0">
       <h3 id="library-title" className="mb-2 flex items-center gap-2.5 font-display text-2xl font-bold gold"><SectionIcon id="library" />المكتبة الكاملة</h3>
-      <p className="mb-6 muted">{bookCount} كتاباً من كتب محمد شومان الرملي. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
+      <p className="mb-6 muted">{bookCount} كتابًا من كتب محمد شومان الرملي. اضغط على أي كتاب لفتحه وعرض رابط قراءته وتحميله.</p>
 
       <div className="card mb-8 p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -159,7 +159,7 @@ export default function Library({ filter, setFilter }: { filter: CategoryId | 'a
       {list.length === 0 && (
         <p className="py-10 text-center leading-8 muted">
           {mine && !savedCount
-            ? 'قائمتك فارغة. افتح أي كتاب واضغط «أقرؤه لاحقاً» أو «قرأته»، وتُحفظ في متصفحك فقط.'
+            ? 'قائمتك فارغة. افتح أي كتاب واضغط «أقرؤه لاحقًا» أو «قرأته»، وتُحفظ في متصفحك فقط.'
             : 'لا توجد نتائج.'}
         </p>
       )}

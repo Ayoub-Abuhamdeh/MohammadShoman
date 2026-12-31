@@ -31,7 +31,7 @@ export default function PrintList() {
     <div id="print-list" dir="rtl" lang="ar">
       <header className="pl-head">
         <h1>مؤلفات {profile.name}</h1>
-        <p>{bookCount} كتاباً، مرتبة بحسب الموضوع. التصنيف مبني على العناوين.</p>
+        <p>{bookCount} كتابًا، مرتبة بحسب الموضوع. التصنيف مبني على العناوين.</p>
       </header>
       {categories.map((c) => {
         const books = libraryTitles.filter((t) => t.category === c.id);

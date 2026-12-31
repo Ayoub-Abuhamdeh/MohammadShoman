@@ -10,7 +10,7 @@ export interface TreeNode {
 
 export const treeNodes: TreeNode[] = [
   { id: 'azzam', name: 'عبد الله عزام', relation: 'لازمه نحو 5 سنوات', kind: 'teacher' },
-  { id: 'albani', name: 'محمد ناصر الدين الألباني', relation: 'استفاد منه علماً كثيراً', kind: 'teacher' },
+  { id: 'albani', name: 'محمد ناصر الدين الألباني', relation: 'استفاد منه علمًا كثيرًا', kind: 'teacher' },
   { id: 'self', name: 'محمد شومان الرملي', relation: 'باحث وكاتب إسلامي', kind: 'self' },
   // students shown by kind, not by name: the source says he has many students in Amman of these four kinds
   { id: 'khutaba', name: 'الخطباء', relation: 'من تلاميذه في عمّان', kind: 'group' },

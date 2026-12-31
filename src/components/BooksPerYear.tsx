@@ -12,7 +12,7 @@ export const SHOW_YEAR = 'books-year';
 /** Timeline stations that have a Hijri year: marked with a star above their bar. */
 const stations = new Map(timeline.filter((e) => e.hijri).map((e) => [parseInt(e.hijri!), e.title]));
 
-const countWord = (n: number) => (n === 1 ? 'كتاب واحد' : n === 2 ? 'كتابان' : n <= 10 ? `${toEastern(n)} كتب` : `${toEastern(n)} كتاباً`);
+const countWord = (n: number) => (n === 1 ? 'كتاب واحد' : n === 2 ? 'كتابان' : n <= 10 ? `${toEastern(n)} كتب` : `${toEastern(n)} كتابًا`);
 
 /** How many books came out in each Hijri year, from the dates printed in the books themselves. */
 export default function BooksPerYear() {
@@ -62,7 +62,7 @@ export default function BooksPerYear() {
         <h3 className="flex items-center gap-2.5 font-display text-xl" style={{ color: 'var(--accent)' }}><SectionIcon id="years" />الكتب في كل سنة</h3>
         <p className="text-xs leading-6 muted">
           بحسب التاريخ المذكور في الكتاب نفسه.
-          {' '}{toEastern(dated)} كتاباً لها تاريخ، و{toEastern(undated.length)} بلا تاريخ في نسختها.
+          {' '}{toEastern(dated)} كتابًا لها تاريخ، و{toEastern(undated.length)} بلا تاريخ في نسختها.
         </p>
 
         {/* bars: oldest on the right (RTL), like the timeline above */}

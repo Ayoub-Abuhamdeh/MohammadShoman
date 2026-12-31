@@ -67,7 +67,7 @@ function QuoteImage({ q, onClose }: { q: Quote; onClose: () => void }) {
   const canCopy = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
   const share = async () => { try { await navigator.share({ files: [img!.file] }); } catch { /* closed the share menu */ } };
   const copy = async () => {
-    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': img!.blob })]); setNote('نُسخت الصورة'); } catch { setNote('تعذّر النسخ. احفظ الصورة بدلاً من ذلك.'); }
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': img!.blob })]); setNote('نُسخت الصورة'); } catch { setNote('تعذّر النسخ. احفظ الصورة بدلًا من ذلك.'); }
   };
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 

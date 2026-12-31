@@ -10,7 +10,7 @@ const PREVIEW = import.meta.env.VITE_PREVIEW === '1';
 const count = (n: number, [one, two, few, many]: [string, string, string, string]) =>
   n === 1 ? one : n === 2 ? two : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : n % 100 > 10 ? many : one}`;
 const pagesOf = (n: number) => count(n, ['صفحة', 'صفحتين', 'صفحات', 'صفحة']);
-const booksOf = (n: number) => count(n, ['كتاب', 'كتابين', 'كتب', 'كتاباً']);
+const booksOf = (n: number) => count(n, ['كتاب', 'كتابين', 'كتب', 'كتابًا']);
 
 interface Props { data: MapData; sel: string; go: Go; folded: boolean; onFold: () => void; onZoom: (e: Evidence) => void }
 
@@ -64,7 +64,7 @@ function Body({ data, sel, go, onZoom, item }: Props & { item?: Item }) {
   );
   if (sel === 'kutub' || sel === 'self') return (
     <>
-      <p className="m-lead">{booksOf(data.books.length)} قُرئت صفحاتها لهذه الخريطة. اختر كتاباً لترى مَن ذُكر فيه.</p>
+      <p className="m-lead">{booksOf(data.books.length)} قُرئت صفحاتها لهذه الخريطة. اختر كتابًا لترى مَن ذُكر فيه.</p>
       {bookGroups.map((g) => {
         const list = [...data.items.values()].filter((i) => i.kind === 'book' && i.color === g.color);
         return list.length > 0 && <section key={g.id}><h3><button type="button" className="m-link" onClick={() => go('g:' + g.id)}><i className="m-dot" style={{ background: g.color }} />{g.label}</button></h3><Names list={list} go={go} first={6} /></section>;
@@ -127,7 +127,7 @@ function OneBook({ data, item, go }: Pick<Props, 'data' | 'go'> & { item: Item }
       {book.driveUrl && <a className="m-wide" href={book.driveUrl} target="_blank" rel="noopener noreferrer">افتح الكتاب</a>}
       {people.length > 0 && <section><h3>مَن ذُكر فيه من العلماء</h3><Rows rows={people.map(({ i, m }) => ({ id: i.id, name: i.name, book: b, pages: m[1] }))} data={data} go={go} /></section>}
       {src.length > 0 && <section><h3>كتب رجع إليها فيه</h3><Rows rows={src.map(({ i, m }) => ({ id: i.id, name: i.name, book: b, pages: m[1] }))} data={data} go={go} /></section>}
-      {!people.length && !src.length && <p className="m-lead">لم نجد في هذا الكتاب اسماً من أسماء الخريطة.</p>}
+      {!people.length && !src.length && <p className="m-lead">لم نجد في هذا الكتاب اسمًا من أسماء الخريطة.</p>}
       <Machine />
     </>
   );
@@ -136,7 +136,7 @@ function OneBook({ data, item, go }: Pick<Props, 'data' | 'go'> & { item: Item }
 function Chains({ data, sel, go, onZoom }: Pick<Props, 'data' | 'sel' | 'go' | 'onZoom'>) {
   return (
     <>
-      <p className="m-lead">حديثان في كتب الشيخ بإسنادهما كاملاً: من الإمام الذهبي، رجلاً عن رجل، إلى النبي ﷺ.</p>
+      <p className="m-lead">حديثان في كتب الشيخ بإسنادهما كاملًا: من الإمام الذهبي، رجلًا عن رجل، إلى النبي ﷺ.</p>
       <p className="m-note">السند للإمام الذهبي كما هو مطبوع في كتاب الشيخ، وليس إجازة خاصة بالشيخ.</p>
       {data.chains.filter((c) => sel === 'sanad' || c.id === sel).map((c) => (
         <section key={c.id}>
@@ -148,7 +148,7 @@ function Chains({ data, sel, go, onZoom }: Pick<Props, 'data' | 'sel' | 'go' | '
           {c.ev.map((e) => <Proof key={e} ev={data.ev[e]} onZoom={onZoom} />)}
         </section>
       ))}
-      {sel !== 'sanad' && <button type="button" className="m-wide" onClick={() => go('sanad')}>اعرض السندين معاً</button>}
+      {sel !== 'sanad' && <button type="button" className="m-wide" onClick={() => go('sanad')}>اعرض السندين معًا</button>}
     </>
   );
 }
@@ -158,7 +158,7 @@ function Chains({ data, sel, go, onZoom }: Pick<Props, 'data' | 'sel' | 'go' | '
 /** The display font draws ﷺ as a square block, so that sign keeps the reading font. */
 const saw = (t: string) => t.split('ﷺ').flatMap((x, i) => (i ? [<span key={i} className="m-saw">ﷺ</span>, x] : [x]));
 
-const Machine = () => <p className="m-note">عُدّت المواضع بالقراءة الآلية لصفحات الكتب، فقد يفوتها موضع. الأرقام بترتيب صفحات الملف، وقد تختلف قليلاً عن المطبوع.</p>;
+const Machine = () => <p className="m-note">عُدّت المواضع بالقراءة الآلية لصفحات الكتب، فقد يفوتها موضع. الأرقام بترتيب صفحات الملف، وقد تختلف قليلًا عن المطبوع.</p>;
 
 function Proof({ ev, onZoom }: { ev: Evidence; onZoom: (e: Evidence) => void }) {
   return (

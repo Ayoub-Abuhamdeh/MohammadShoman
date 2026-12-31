@@ -27,7 +27,7 @@ export const timeline: TimelineEntry[] = [
   },
   {
     id: 'tseek', label: 'سنوات الطلب', title: 'مجالس العلم',
-    body: 'لازم الشيخ عبد الله عزام نحو خمس سنوات، واستفاد من الشيخ محمد ناصر الدين الألباني علماً كثيراً، وجمع أسئلته له في كتاب مخطوط نحو 400 صفحة.',
+    body: 'لازم الشيخ عبد الله عزام نحو خمس سنوات، واستفاد من الشيخ محمد ناصر الدين الألباني علمًا كثيرًا، وجمع أسئلته له في كتاب مخطوط نحو 400 صفحة.',
     stage: 'seeker', decor: 'teacher', sourceIds: ['S1'], isUploadDate: false,
   },
   {
@@ -46,17 +46,17 @@ export const timeline: TimelineEntry[] = [
     stage: 'man', decor: 'stack', sourceIds: ['S11'], isUploadDate: false,
   },
   {
-    id: 't2005', label: '2005', title: 'أكثر من 30 كتاباً',
-    body: 'كُتبت ترجمته (9 ديسمبر 2005)، وقد زادت مؤلفاته المطبوعة على ثلاثين كتاباً.',
+    id: 't2005', label: '2005', title: 'أكثر من 30 كتابًا',
+    body: 'كُتبت ترجمته (9 ديسمبر 2005)، وقد زادت مؤلفاته المطبوعة على ثلاثين كتابًا.',
     stage: 'mature', decor: 'students', sourceIds: ['S1'], isUploadDate: false,
   },
   {
-    id: 't2017', label: '2017', title: 'الكتب رقمياً',
+    id: 't2017', label: '2017', title: 'الكتب رقميًا',
     body: 'بدأت كتبه تُرفع على مكتبة نور: "الفرار إلى الله تعالى" (15 مايو)، و"مختصر الأذكار المضاعفة" (18 يونيو)، و"دعوة الأنام إلى دار السلام" (21 ديسمبر).',
     stage: 'elder', decor: 'screen', sourceIds: ['S10', 'S15', 'S14'], isUploadDate: true,
   },
   {
-    id: 't2018', label: '2018', title: 'ألهاكم التكاثر رقمياً',
+    id: 't2018', label: '2018', title: 'ألهاكم التكاثر رقميًا',
     body: 'رُفع "ألهاكم التكاثر" على مكتبة نور (27 نوفمبر).',
     stage: 'elder', decor: 'screen', sourceIds: ['S11'], isUploadDate: true,
   },
