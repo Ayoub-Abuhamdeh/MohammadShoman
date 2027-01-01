@@ -17,11 +17,13 @@ export function Sources() {
           </li>
         ))}
       </ol>
-      <div className="card mt-10 space-y-2 p-5 text-sm leading-7">
+      <div className="card mt-10 p-5 text-sm leading-7">
         <p>اعتمد هذا الموقع على مصادر منشورة على الإنترنت حتى ديسمبر 2026. المصدر الأساسي للسيرة ترجمة منشورة سنة 2005.</p>
-        {/* TODO(owner): add a contact method */}
-        <p>لمن لديه معلومات موثقة إضافية: <span className="muted">[وسيلة التواصل تُضاف لاحقًا]</span></p>
       </div>
+      <p className="mt-10 text-center font-callig text-xl font-bold leading-loose gold md:text-2xl md:leading-loose">
+        <span className="block">والحمد لله رب العالمين.</span>
+        <span className="block text-balance">وصلى الله وسلم وبارك على نبينا محمد وعلى آله وصحبه أجمعين.</span>
+      </p>
     </section>
   );
 }
