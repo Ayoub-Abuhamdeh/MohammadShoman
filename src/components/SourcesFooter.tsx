@@ -24,7 +24,7 @@ export function Sources() {
         <span className="block">والحمد لله رب العالمين.</span>
         <span className="block text-balance">وصلى الله وسلم وبارك على نبينا محمد وعلى آله وصحبه أجمعين.</span>
       </p>
-      <p className="muted mt-6 text-center text-xs">اعتنى به أيوب، عفا الله عنه</p>
+      <p className="muted mt-6 text-center font-callig text-[13px]">اعتنى به أيوب، عفا الله عنه</p>
     </section>
   );
 }
